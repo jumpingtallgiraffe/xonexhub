@@ -1,0 +1,1005 @@
+{
+ "params": [
+  {
+   "index": 0,
+   "key": "NOISE_GATE_POST",
+   "name": "NG POST",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "gate"
+  },
+  {
+   "index": 1,
+   "key": "NOISE_GATE_ENABLE",
+   "name": "NG POWER",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "gate"
+  },
+  {
+   "index": 2,
+   "key": "NOISE_GATE_THRESHOLD",
+   "name": "NG THRESH",
+   "kind": "range",
+   "min": -100,
+   "max": 0,
+   "block": "gate"
+  },
+  {
+   "index": 3,
+   "key": "NOISE_GATE_RELEASE",
+   "name": "NG REL",
+   "kind": "range",
+   "min": 5,
+   "max": 500,
+   "block": "gate"
+  },
+  {
+   "index": 4,
+   "key": "NOISE_GATE_DEPTH",
+   "name": "NG DEPTH",
+   "kind": "range",
+   "min": -100,
+   "max": -20,
+   "block": "gate"
+  },
+  {
+   "index": 5,
+   "key": "COMP_POST",
+   "name": "COMP POST",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "comp"
+  },
+  {
+   "index": 6,
+   "key": "COMP_ENABLE",
+   "name": "COMP POWER",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "comp"
+  },
+  {
+   "index": 7,
+   "key": "COMP_THRESHOLD",
+   "name": "COMP THRESH",
+   "kind": "range",
+   "min": -40,
+   "max": 0,
+   "block": "comp"
+  },
+  {
+   "index": 8,
+   "key": "COMP_MAKE_UP",
+   "name": "COMP GAIN",
+   "kind": "range",
+   "min": -30,
+   "max": 10,
+   "block": "comp"
+  },
+  {
+   "index": 9,
+   "key": "COMP_ATTACK",
+   "name": "COMP ATTACK",
+   "kind": "range",
+   "min": 1,
+   "max": 51,
+   "block": "comp"
+  },
+  {
+   "index": 10,
+   "key": "EQ_POST",
+   "name": "EQ POST",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "eq"
+  },
+  {
+   "index": 11,
+   "key": "EQ_BASS",
+   "name": "EQ BASS",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "eq"
+  },
+  {
+   "index": 12,
+   "key": "EQ_BASS_FREQ",
+   "name": "EQ BFREQ",
+   "kind": "range",
+   "min": 75,
+   "max": 600,
+   "block": "eq"
+  },
+  {
+   "index": 13,
+   "key": "EQ_MID",
+   "name": "EQ MID",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "eq"
+  },
+  {
+   "index": 14,
+   "key": "EQ_MIDQ",
+   "name": "EQ MIDQ",
+   "kind": "range",
+   "min": 0.2,
+   "max": 3.0,
+   "block": "eq"
+  },
+  {
+   "index": 15,
+   "key": "EQ_MID_FREQ",
+   "name": "EQ MFREQ",
+   "kind": "range",
+   "min": 150,
+   "max": 5000,
+   "block": "eq"
+  },
+  {
+   "index": 16,
+   "key": "EQ_TREBLE",
+   "name": "EQ TREBLE",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "eq"
+  },
+  {
+   "index": 17,
+   "key": "EQ_TREBLE_FREQ",
+   "name": "EQ TFREQ",
+   "kind": "range",
+   "min": 1000,
+   "max": 4000,
+   "block": "eq"
+  },
+  {
+   "index": 18,
+   "key": "MODEL_AMP_ENABLE",
+   "name": "MDL AMP",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "amp"
+  },
+  {
+   "index": 19,
+   "key": "MODEL_SW1",
+   "name": "MDL SW1",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "amp"
+  },
+  {
+   "index": 20,
+   "key": "MODEL_GAIN",
+   "name": "MDL GAIN",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "amp"
+  },
+  {
+   "index": 21,
+   "key": "MODEL_VOLUME",
+   "name": "MDL VOL",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "amp"
+  },
+  {
+   "index": 22,
+   "key": "MODEX_MIX",
+   "name": "MDL MIX",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "amp"
+  },
+  {
+   "index": 23,
+   "key": "CABINET_UNKNOWN",
+   "name": "MDL CABU",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "cab"
+  },
+  {
+   "index": 24,
+   "key": "CABINET_TYPE",
+   "name": "MDL CAB",
+   "kind": "select",
+   "min": 0,
+   "max": 2,
+   "block": "cab"
+  },
+  {
+   "index": 25,
+   "key": "VIR_CABINET_MODEL",
+   "name": "VIR_CMDL",
+   "kind": "select",
+   "min": 0,
+   "max": 10,
+   "block": "cab"
+  },
+  {
+   "index": 26,
+   "key": "VIR_RESO",
+   "name": "VIR_RESO",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "cab"
+  },
+  {
+   "index": 27,
+   "key": "VIR_MIC_1",
+   "name": "VIR M1",
+   "kind": "select",
+   "min": 0,
+   "max": 2,
+   "block": "cab"
+  },
+  {
+   "index": 28,
+   "key": "VIR_MIC_1_X",
+   "name": "VIR M1X",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "cab"
+  },
+  {
+   "index": 29,
+   "key": "VIR_MIC_1_Z",
+   "name": "VIR M1Z",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "cab"
+  },
+  {
+   "index": 30,
+   "key": "VIR_MIC_2",
+   "name": "VIR M2",
+   "kind": "select",
+   "min": 0,
+   "max": 2,
+   "block": "cab"
+  },
+  {
+   "index": 31,
+   "key": "VIR_MIC_2_X",
+   "name": "VIR M2X",
+   "kind": "range",
+   "min": 0,
+   "max": 2,
+   "block": "cab"
+  },
+  {
+   "index": 32,
+   "key": "VIR_MIC_2_Z",
+   "name": "VIR M2Z",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "cab"
+  },
+  {
+   "index": 33,
+   "key": "VIR_BLEND",
+   "name": "VIR BLEND",
+   "kind": "range",
+   "min": -100,
+   "max": 100,
+   "block": "cab"
+  },
+  {
+   "index": 34,
+   "key": "MODEL_PRESENCE",
+   "name": "MDL PRE",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "amp"
+  },
+  {
+   "index": 35,
+   "key": "MODEL_DEPTH",
+   "name": "MDL DEP",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "amp"
+  },
+  {
+   "index": 36,
+   "key": "REVERB_POSITION",
+   "name": "RVB POS",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "reverb"
+  },
+  {
+   "index": 37,
+   "key": "REVERB_ENABLE",
+   "name": "RVB POWER",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "reverb"
+  },
+  {
+   "index": 38,
+   "key": "REVERB_MODEL",
+   "name": "RVB MODEL",
+   "kind": "select",
+   "min": 0,
+   "max": 5,
+   "block": "reverb"
+  },
+  {
+   "index": 39,
+   "key": "REVERB_SPRING1_TIME",
+   "name": "RVB S1 T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 40,
+   "key": "REVERB_SPRING1_PREDELAY",
+   "name": "RVB S1 P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 41,
+   "key": "REVERB_SPRING1_COLOR",
+   "name": "RVB S1 C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 42,
+   "key": "REVERB_SPRING1_MIX",
+   "name": "RVB S1 M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 43,
+   "key": "REVERB_SPRING2_TIME",
+   "name": "RVB S2 T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 44,
+   "key": "REVERB_SPRING2_PREDELAY",
+   "name": "RVB S2 P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 45,
+   "key": "REVERB_SPRING2_COLOR",
+   "name": "RVB S2 C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 46,
+   "key": "REVERB_SPRING2_MIX",
+   "name": "RVB S2 M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 47,
+   "key": "REVERB_SPRING3_TIME",
+   "name": "RVB S3 T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 48,
+   "key": "REVERB_SPRING3_PREDELAY",
+   "name": "RVB S3 P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 49,
+   "key": "REVERB_SPRING3_COLOR",
+   "name": "RVB S3 C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 50,
+   "key": "REVERB_SPRING3_MIX",
+   "name": "RVB S3 M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 51,
+   "key": "REVERB_SPRING4_TIME",
+   "name": "RVB S4 T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 52,
+   "key": "REVERB_SPRING4_PREDELAY",
+   "name": "RVB S4 P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 53,
+   "key": "REVERB_SPRING4_COLOR",
+   "name": "RVB S4 C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 54,
+   "key": "REVERB_SPRING4_MIX",
+   "name": "RVB S4 M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 55,
+   "key": "REVERB_ROOM_TIME",
+   "name": "RVB RM T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 56,
+   "key": "REVERB_ROOM_PREDELAY",
+   "name": "RVB RM P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 57,
+   "key": "REVERB_ROOM_COLOR",
+   "name": "RVB RM C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 58,
+   "key": "REVERB_ROOM_MIX",
+   "name": "RVB RM M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 59,
+   "key": "REVERB_PLATE_TIME",
+   "name": "RVB PL T",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 60,
+   "key": "REVERB_PLATE_PREDELAY",
+   "name": "RVB PL P",
+   "kind": "range",
+   "min": 0,
+   "max": 500,
+   "block": "reverb"
+  },
+  {
+   "index": 61,
+   "key": "REVERB_PLATE_COLOR",
+   "name": "RVB PL C",
+   "kind": "range",
+   "min": -10,
+   "max": 10,
+   "block": "reverb"
+  },
+  {
+   "index": 62,
+   "key": "REVERB_PLATE_MIX",
+   "name": "RVB PL M",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "reverb"
+  },
+  {
+   "index": 63,
+   "key": "MODULATION_POST",
+   "name": "MOD POST",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 64,
+   "key": "MODULATION_ENABLE",
+   "name": "MOD POWER",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 65,
+   "key": "MODULATION_MODEL",
+   "name": "MOD MODEL",
+   "kind": "select",
+   "min": 0,
+   "max": 4,
+   "block": "mod"
+  },
+  {
+   "index": 66,
+   "key": "MODULATION_CHORUS_SYNC",
+   "name": "MOD CH S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 67,
+   "key": "MODULATION_CHORUS_TS",
+   "name": "MOD CH T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "mod"
+  },
+  {
+   "index": 68,
+   "key": "MODULATION_CHORUS_RATE",
+   "name": "MOD CH R",
+   "kind": "range",
+   "min": 0.1,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 69,
+   "key": "MODULATION_CHORUS_DEPTH",
+   "name": "MOD CH D",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 70,
+   "key": "MODULATION_CHORUS_LEVEL",
+   "name": "MOD CH L",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 71,
+   "key": "MODULATION_TREMOLO_SYNC",
+   "name": "MOD TR S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 72,
+   "key": "MODULATION_TREMOLO_TS",
+   "name": "MOD TR T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "mod"
+  },
+  {
+   "index": 73,
+   "key": "MODULATION_TREMOLO_RATE",
+   "name": "MOD TR R",
+   "kind": "range",
+   "min": 0.1,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 74,
+   "key": "MODULATION_TREMOLO_SHAPE",
+   "name": "MOD TR P",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 75,
+   "key": "MODULATION_TREMOLO_SPREAD",
+   "name": "MOD TR D",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 76,
+   "key": "MODULATION_TREMOLO_LEVEL",
+   "name": "MOD TR L",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 77,
+   "key": "MODULATION_PHASER_SYNC",
+   "name": "MOD PH S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 78,
+   "key": "MODULATION_PHASER_TS",
+   "name": "MOD PH T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "mod"
+  },
+  {
+   "index": 79,
+   "key": "MODULATION_PHASER_RATE",
+   "name": "MOD PH R",
+   "kind": "range",
+   "min": 0.1,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 80,
+   "key": "MODULATION_PHASER_DEPTH",
+   "name": "MOD PH D",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 81,
+   "key": "MODULATION_PHASER_LEVEL",
+   "name": "MOD PH L",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 82,
+   "key": "MODULATION_FLANGER_SYNC",
+   "name": "MOD FL S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 83,
+   "key": "MODULATION_FLANGER_TS",
+   "name": "MOD FL T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "mod"
+  },
+  {
+   "index": 84,
+   "key": "MODULATION_FLANGER_RATE",
+   "name": "MOD FL R",
+   "kind": "range",
+   "min": 0.1,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 85,
+   "key": "MODULATION_FLANGER_DEPTH",
+   "name": "MOD FL D",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 86,
+   "key": "MODULATION_FLANGER_FEEDBACK",
+   "name": "MOD FL F",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 87,
+   "key": "MODULATION_FLANGER_LEVEL",
+   "name": "MOD FL L",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 88,
+   "key": "MODULATION_ROTARY_SYNC",
+   "name": "MOD RO S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "mod"
+  },
+  {
+   "index": 89,
+   "key": "MODULATION_ROTARY_TS",
+   "name": "MOD RO T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "mod"
+  },
+  {
+   "index": 90,
+   "key": "MODULATION_ROTARY_SPEED",
+   "name": "MOD RO SPD",
+   "kind": "range",
+   "min": 0,
+   "max": 400,
+   "block": "mod"
+  },
+  {
+   "index": 91,
+   "key": "MODULATION_ROTARY_RADIUS",
+   "name": "MOD RO R",
+   "kind": "range",
+   "min": 0,
+   "max": 300,
+   "block": "mod"
+  },
+  {
+   "index": 92,
+   "key": "MODULATION_ROTARY_SPREAD",
+   "name": "MOD RO D",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "mod"
+  },
+  {
+   "index": 93,
+   "key": "MODULATION_ROTARY_LEVEL",
+   "name": "MOD RO L",
+   "kind": "range",
+   "min": 0,
+   "max": 10,
+   "block": "mod"
+  },
+  {
+   "index": 94,
+   "key": "DELAY_POST",
+   "name": "DLY POST",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 95,
+   "key": "DELAY_ENABLE",
+   "name": "DLY POWER",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 96,
+   "key": "DELAY_MODEL",
+   "name": "DLY MODEL",
+   "kind": "select",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 97,
+   "key": "DELAY_DIGITAL_SYNC",
+   "name": "DLY DG S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 98,
+   "key": "DELAY_DIGITAL_TS",
+   "name": "DLY DG T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "delay"
+  },
+  {
+   "index": 99,
+   "key": "DELAY_DIGITAL_TIME",
+   "name": "DLY DT M",
+   "kind": "range",
+   "min": 0,
+   "max": 1000,
+   "block": "delay"
+  },
+  {
+   "index": 100,
+   "key": "DELAY_DIGITAL_FEEDBACK",
+   "name": "DLY DT F",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "delay"
+  },
+  {
+   "index": 101,
+   "key": "DELAY_DIGITAL_MODE",
+   "name": "DLY DT O",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 102,
+   "key": "DELAY_DIGITAL_MIX",
+   "name": "DLY DT X",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "delay"
+  },
+  {
+   "index": 103,
+   "key": "DELAY_TAPE_SYNC",
+   "name": "DLY TA S",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 104,
+   "key": "DELAY_TAPE_TS",
+   "name": "DLY TA T",
+   "kind": "select",
+   "min": 0,
+   "max": 17,
+   "block": "delay"
+  },
+  {
+   "index": 105,
+   "key": "DELAY_TAPE_TIME",
+   "name": "DLY TA M",
+   "kind": "range",
+   "min": 0,
+   "max": 1000,
+   "block": "delay"
+  },
+  {
+   "index": 106,
+   "key": "DELAY_TAPE_FEEDBACK",
+   "name": "DLY TA F",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "delay"
+  },
+  {
+   "index": 107,
+   "key": "DELAY_TAPE_MODE",
+   "name": "DLY TA O",
+   "kind": "switch",
+   "min": 0,
+   "max": 1,
+   "block": "delay"
+  },
+  {
+   "index": 108,
+   "key": "DELAY_TAPE_MIX",
+   "name": "DLY TA X",
+   "kind": "range",
+   "min": 0,
+   "max": 100,
+   "block": "delay"
+  }
+ ],
+ "block_order": [
+  "amp",
+  "eq",
+  "gate",
+  "comp",
+  "reverb",
+  "delay",
+  "mod",
+  "cab"
+ ],
+ "block_labels": {
+  "amp": "Amp",
+  "eq": "EQ",
+  "gate": "Noise gate",
+  "comp": "Compressor",
+  "reverb": "Reverb",
+  "delay": "Delay",
+  "mod": "Modulation",
+  "cab": "Cabinet"
+ }
+}

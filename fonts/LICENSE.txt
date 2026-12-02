@@ -1,0 +1,9 @@
+Fonts in this folder are served from this site instead of a font CDN.
+
+Barlow, Barlow Condensed (Jeremy Tribby), Noto Sans KR (Google), Roboto (Google):
+SIL Open Font License 1.1, files as served by Google Fonts.
+
+NanumSquare Neo (NAVER): SIL Open Font License 1.1,
+subset to KS X 1001 hangul plus the characters used on these pages and saved as WOFF2.
+
+License text: https://openfontlicense.org/open-font-license-official-text/

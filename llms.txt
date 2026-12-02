@@ -1,0 +1,25 @@
+# XoneX hub
+
+> XoneX hub is a free Android app for playing the original IK Multimedia TONEX One live. Connect the pedal to your phone with a USB-C cable to switch presets and edit and store amp and effect settings. Pair an M-VAVE Chocolate Plus footswitch to change sounds by song. It is unofficial and not affiliated with IK Multimedia.
+
+## Pages
+
+- [XoneX hub (English)](https://jumpingtallgiraffe.github.io/xonexhub/): what the app does, what you need, how to try it, questions and answers
+- [XoneX hub (한국어)](https://jumpingtallgiraffe.github.io/xonexhub/ko/): the same page in Korean
+- [Privacy policy](https://jumpingtallgiraffe.github.io/xonexhub/PRIVACY): the app collects no personal data
+
+## Facts (as of 2026-12-01)
+
+- Pedal: works with the original IK Multimedia TONEX One only. The TONEX ONE+, Plug and Pedal are not supported.
+- Phone: Android 12 or newer with USB OTG, connected with a USB-C data cable. No iPhone version.
+- Footswitch: M-VAVE Chocolate Plus over Bluetooth MIDI. The app writes the button layout to the footswitch. Tested on firmware FootCtrlPlus_016. The original Chocolate (non-Plus) is not supported.
+- Song groups: five groups of four presets, one group per song. Changing groups on the footswitch keeps the sound until A to D is pressed.
+- Gig screen: the current preset in large type with a master volume lock.
+- Store and Revert: hold Store to save to the preset, hold Revert to return to the stored settings.
+- Gig silence: phone notification sounds are kept out of the amp while the pedal is connected.
+- Data safety: writes preset values and names only, never the firmware. Backup on every save, settings export and import.
+- Not included: loading new tone models (use IK's TONEX software on a computer).
+- Price: free now. Some features may become a paid upgrade later; not decided.
+- Status: closed testing on Google Play. Testers join https://groups.google.com/g/xonexhub-testers/about and then opt in at https://play.google.com/apps/testing/io.github.jumpingtallgiraffe.xonexhub
+- Why it exists: IK's own TONEX Control app works over Bluetooth with the TONEX ONE+ and TONEX Plug. The original TONEX One has no Bluetooth.
+- Contact: jumpingtallgiraffe@gmail.com

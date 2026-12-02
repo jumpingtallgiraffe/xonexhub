@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XoneX hub: 원조 톤엑스원(TONEX One) 공연용 안드로이드 컨트롤러</title>
+<meta name="description" content="원조 IK Multimedia TONEX One(톤엑스원)을 공연에서 쓰는 무료 안드로이드 앱입니다. USB-C로 프리셋을 바꾸고 고쳐 저장하며 초콜릿 플러스 풋스위치를 씁니다. 비공식 앱이에요.">
+<link rel="canonical" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/">
+<link rel="alternate" hreflang="en" href="https://jumpingtallgiraffe.github.io/xonexhub/">
+<link rel="alternate" hreflang="ko" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/">
+<link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XoneX hub">
+<meta property="og:title" content="XoneX hub: 폰으로 쓰는 톤엑스원 컨트롤러">
+<meta property="og:description" content="원조 톤엑스원을 폰에 꽂아 공연 중에 프리셋을 넘기고 톤을 고쳐요. 무료 비공식 앱이에요.">
+<meta property="og:url" content="https://jumpingtallgiraffe.github.io/xonexhub/ko/">
+<meta property="og:image" content="https://jumpingtallgiraffe.github.io/xonexhub/img/og-ko.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<!-- 출시 날: 아래 MobileApplication에 "downloadUrl"과 "installUrl"로 https://play.google.com/store/apps/details?id=io.github.jumpingtallgiraffe.xonexhub 를 넣는다 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "XoneX hub",
+  "url": "https://jumpingtallgiraffe.github.io/xonexhub/ko/",
+  "description": "XoneX hub는 원조 IK Multimedia TONEX One(톤엑스원)을 공연에서 쓰기 위한 무료 안드로이드 앱입니다. USB-C 케이블로 페달을 폰에 꽂아 프리셋을 바꾸고 앰프와 이펙트 값을 고쳐 저장합니다. M-VAVE 초콜릿 플러스 풋스위치를 연결하면 곡마다 발로 톤을 넘깁니다. IK Multimedia와 관계없는 비공식 앱입니다.",
+  "operatingSystem": "Android 12 이상",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "기타 페달 컨트롤러",
+  "softwareRequirements": "원조 IK Multimedia TONEX One, USB OTG가 되는 안드로이드 폰, 데이터 전송 USB-C 케이블",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "inLanguage": ["ko", "en"],
+  "image": "https://jumpingtallgiraffe.github.io/xonexhub/img/icon-512.png",
+  "screenshot": [
+    "https://jumpingtallgiraffe.github.io/xonexhub/img/ko-1-gig-960.webp",
+    "https://jumpingtallgiraffe.github.io/xonexhub/img/ko-2-presets-960.webp",
+    "https://jumpingtallgiraffe.github.io/xonexhub/img/ko-3-editor-960.webp",
+    "https://jumpingtallgiraffe.github.io/xonexhub/img/ko-4-setup-960.webp",
+    "https://jumpingtallgiraffe.github.io/xonexhub/img/ko-5-chocolate-960.webp"
+  ],
+  "featureList": [
+    "원조 톤엑스원의 프리셋 20개를 바꾸고 이름을 고치고 저장",
+    "앰프와 이펙트 값을 폰에서 편집",
+    "프리셋 4개씩 그룹 5개, 곡 하나에 그룹 하나",
+    "마스터 볼륨을 잠그는 공연 화면",
+    "저장을 길게 눌러 저장하고 되돌리기를 길게 눌러 저장한 값으로 복귀",
+    "M-VAVE 초콜릿 플러스 블루투스 MIDI 풋스위치, 버튼 배치를 앱이 직접 써 넣음",
+    "페달이 연결된 동안 폰 알림 소리가 앰프로 나가지 않음",
+    "저장할 때마다 백업, 설정 내보내기와 가져오기, 데모 모드"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "폰으로 원조 톤엑스원을 조종할 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 안드로이드 12 이상 폰에 USB-C 데이터 케이블로 페달을 꽂고 XoneX hub를 열면 됩니다. 프리셋을 바꾸고 앰프와 이펙트 값을 고쳐 페달에 저장해요." } },
+    { "@type": "Question", "name": "IK 공식 앱 TONEX Control은 원조 톤엑스원에서 되나요?", "acceptedAnswer": { "@type": "Answer", "text": "안 됩니다. IK는 TONEX Control을 블루투스로 연결하는 TONEX ONE+와 TONEX Plug용으로 안내해요. 원조 톤엑스원에는 블루투스가 없습니다. XoneX hub는 USB로 연결해요." } },
+    { "@type": "Question", "name": "어떤 풋스위치를 쓸 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "M-VAVE 초콜릿 플러스를 블루투스 MIDI로 씁니다. 버튼 배치는 앱이 풋스위치에 직접 써 넣어서 PC가 필요 없어요. 펌웨어 FootCtrlPlus_016에서 확인했고 일반 초콜릿(Plus가 아닌 모델)은 지원하지 않습니다." } },
+    { "@type": "Question", "name": "아이폰에서도 되나요?", "acceptedAnswer": { "@type": "Answer", "text": "안 됩니다. 안드로이드 전용이에요." } },
+    { "@type": "Question", "name": "어떤 안드로이드 폰이면 되나요?", "acceptedAnswer": { "@type": "Answer", "text": "USB OTG가 되는 안드로이드 12 이상이면 됩니다. 개발자는 갤럭시 A15로 쓰고 있어요. 조건만 맞으면 서랍 속 공기계도 됩니다." } },
+    { "@type": "Question", "name": "바꾼 값을 페달에 저장할 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "네. 저장을 길게 누르면 프리셋에 남고 되돌리기를 길게 누르면 저장한 값으로 돌아갑니다. 저장할 때마다 폰에 백업도 남아요." } },
+    { "@type": "Question", "name": "무료인가요?", "acceptedAnswer": { "@type": "Answer", "text": "지금은 무료예요. 나중에 일부 기능이 유료가 될 수도 있지만 아직 정하지 않았습니다." } },
+    { "@type": "Question", "name": "프리셋이 망가지지 않나요?", "acceptedAnswer": { "@type": "Answer", "text": "앱은 프리셋 값과 이름만 바꾸고 펌웨어에는 손대지 않아요. 저장할 때마다 폰에 백업이 남고 설정 전체도 파일로 내보내고 가져옵니다. IK가 페달 펌웨어를 바꾸면 제가 앱을 고칠 때까지 연결이 안 될지도 몰라요." } },
+    { "@type": "Question", "name": "새 톤 모델(캡처)도 넣을 수 있나요?", "acceptedAnswer": { "@type": "Answer", "text": "안 됩니다. 톤 모델은 PC의 IK TONEX 프로그램으로 넣고 XoneX hub로는 공연에서 씁니다." } },
+    { "@type": "Question", "name": "ONE+나 Plug, Pedal에서도 되나요?", "acceptedAnswer": { "@type": "Answer", "text": "안 됩니다. 원조 톤엑스원에서만 확인했어요." } }
+  ]
+}
+</script>
+<link rel="stylesheet" href="../fonts/page-latin.css">
+<link rel="stylesheet" href="../fonts/page-ko.css">
+</head>
+<body>
+<script>document.documentElement.classList.add("js");</script>
+<header class="site-nav">
+  <a class="wordmark" href="./" aria-label="XoneX hub 처음으로"><img src="../img/favicon-32.png" srcset="../img/icon-512.png 512w" sizes="30px" width="30" height="30" alt="">XoneX hub</a>
+
+  <a class="lang" href="../" hreflang="en" lang="en">English</a>
+
+</header>
+
+<main class="layout">
+  <section class="hero" aria-labelledby="hero-title" data-screen="gig">
+    <h1 id="hero-title">폰으로 쓰는 톤엑스원 컨트롤러</h1>
+    <p class="lead">원조 톤엑스원을 폰에 꽂아 공연 중에 프리셋을 넘기고 톤을 고쳐요.</p>
+    <div class="actions">
+      <!-- 출시 날: 이 버튼을 “플레이스토어에서 받기”로 바꾸고 https://play.google.com/store/apps/details?id=io.github.jumpingtallgiraffe.xonexhub 로 잇는다 -->
+      <a class="button" href="#try">출시 전 사전 체험</a>
+      <a class="text-link" href="#screens">화면 보기</a>
+    </div>
+  </section>
+
+  <aside class="rig-col" aria-label="데모">
+    <a class="skip js-only" href="#what">데모 건너뛰기</a>
+    <figure class="fallback-shot">
+      <img src="../img/ko-1-gig-480.webp" srcset="../img/ko-1-gig-480.webp 480w, ../img/ko-1-gig-960.webp 960w" sizes="330px" width="480" height="926" fetchpriority="high" alt="XoneX hub 공연 화면. 프리셋 2A가 크게 뜨고 같은 그룹의 나머지 세 칸과 이펙트 블록, 잠긴 마스터 볼륨이 보입니다.">
+    </figure>
+    <div class="rig" id="rig"></div>
+  </aside>
+
+  <div class="story">
+    <section class="section" id="what" aria-labelledby="what-title" data-screen="gig">
+      <h2 id="what-title">만든 이유</h2>
+      <p class="definition">원조 톤엑스원은 발판이 하나라 공연 중에 프리셋 넘기기가 번거롭습니다. 그래서 폰으로 조종하는 무료 안드로이드 앱 XoneX hub를 만들었어요. 페달을 USB-C로 폰에 꽂으면 톤을 고르고 고쳐서 바로 저장해요. 초콜릿 플러스가 있으면 곡 넘기기는 발로 합니다.</p>
+      <p class="signed"><svg viewBox="0 0 30 34" aria-hidden="true"><path d="M15 32C9 26 2 17 2 9.5 2 4.5 7.5 2 15 2s13 2.5 13 7.5C28 17 21 26 15 32z" fill="none" stroke="#F0A030" stroke-width="2.2" stroke-linejoin="round"/></svg>저도 원조 톤엑스원으로 공연해요. IK Multimedia 공식 앱은 아닙니다.</p>
+    </section>
+
+    <section class="section" id="screens" aria-labelledby="screens-title">
+      <h2 id="screens-title">무대에서 쓰려고 만든 것들</h2>
+      <div class="chapters">
+        <article class="chapter" data-screen="presets" aria-labelledby="ch-a">
+          <div>
+            <h3 id="ch-a"><span class="slot" data-slot="1A" aria-hidden="true"></span>곡마다 그룹 하나</h3>
+            <p>곡마다 그룹을 하나씩 잡고 A~D로 넘기는 보스 ME-80 방식이에요.</p>
+            <p>다음 곡 그룹으로 넘겨도 A~D를 밟기 전까지는 지금 소리가 그대로입니다.</p>
+            <p class="try js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>C+D를 같이 누른 뒤 A를 밟아 보세요.</p>
+            <button class="go js-only" type="button" data-go="presets">데모 폰에서 해 보기</button>
+          </div>
+          <img class="shot" src="../img/ko-2-presets-480.webp" srcset="../img/ko-2-presets-480.webp 480w, ../img/ko-2-presets-960.webp 960w" sizes="(min-width: 640px) 210px, 240px" width="480" height="926" loading="lazy" alt="곡마다 묶인 1A부터 2D까지의 프리셋 목록. 곡 이름 뒤에 곡의 구간이 붙어 있습니다.">
+        </article>
+        <article class="chapter" data-screen="editor" aria-labelledby="ch-b">
+          <div>
+            <h3 id="ch-b"><span class="slot" data-slot="1B" aria-hidden="true"></span>리허설 때 맞추고 저장</h3>
+            <p>합주 때 노브를 돌려 맞추고 마음에 들면 저장을 길게 눌러 페달에 남겨요.</p>
+            <p>아니다 싶으면 되돌리기를 길게 눌러 저장해 둔 소리로 돌아갑니다. 저장할 때마다 폰에 백업 파일도 하나씩 생겨요.</p>
+            <p class="try js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>노브를 돌린 뒤 저장을 꾹 눌러 보세요.</p>
+            <button class="go js-only" type="button" data-go="editor">데모 폰에서 해 보기</button>
+          </div>
+          <img class="shot" src="../img/ko-3-editor-480.webp" srcset="../img/ko-3-editor-480.webp 480w, ../img/ko-3-editor-960.webp 960w" sizes="(min-width: 640px) 210px, 240px" width="480" height="926" loading="lazy" alt="위쪽에 이펙트 블록, 아래에 앰프 노브가 있는 편집 화면.">
+        </article>
+        <article class="chapter has-hush" data-screen="setup-lower" aria-labelledby="ch-c">
+          <div>
+            <h3 id="ch-c"><span class="slot" data-slot="1C" aria-hidden="true"></span>풋스위치와 공연 무음</h3>
+            <p>초콜릿 플러스 버튼 배치는 앱이 풋스위치에 직접 써 넣어서 PC 프로그램을 따로 켤 일이 없어요. 공연 무음은 테스트하다가 폰 알림이 앰프로 그대로 나와서 넣었습니다.</p>
+            <p class="try js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>평소대로를 고르고 알림을 보내 보세요.</p>
+            <button class="go js-only" type="button" data-go="setup-lower">데모 폰에서 해 보기</button>
+          </div>
+          <img class="shot" src="../img/ko-5-chocolate-480.webp" srcset="../img/ko-5-chocolate-480.webp 480w, ../img/ko-5-chocolate-960.webp 960w" sizes="(min-width: 640px) 210px, 240px" width="480" height="926" loading="lazy" alt="초콜릿 플러스가 연결되고 공연 무음이 켜져 있으며 버튼 설정이 완료된 설정 화면.">
+          <div class="hush panel" data-hush>
+            <div class="hush__head">
+              <div class="seg js-only" role="group" aria-label="공연 무음"><button type="button" data-mode="normal" aria-pressed="false">평소대로</button><button type="button" data-mode="silent" aria-pressed="true">무음</button></div>
+              <span class="demo-tag">데모</span>
+            </div>
+            <div class="hush__lanes">
+              <figure class="lane is-shown" data-lane="normal">
+                <figcaption>평소대로</figcaption>
+                <p class="ping" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ping__txt"><b>카톡</b><span>새 메시지</span></span></p>
+                <div class="lane__path" aria-hidden="true">
+                  <span class="node node--phone"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></span><small>폰</small></span>
+                  <span class="wire"></span>
+                  <span class="node"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><circle cx="12" cy="8.5" r="2.4"/><circle cx="12" cy="16" r="2"/></svg></span><small>톤엑스원</small></span>
+                  <span class="wire"></span>
+                  <span class="node node--amp"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9h19"/><circle cx="12" cy="14" r="3"/></svg><span class="burst"><i></i><i></i><i></i><i></i><i></i></span></span><small>앰프</small></span>
+                </div>
+                <p class="lane__out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>카톡 소리가 앰프로 그대로 터졌어요</p>
+              </figure>
+              <figure class="lane is-shown is-active" data-lane="silent">
+                <figcaption>무음</figcaption>
+                <p class="ping" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ping__txt"><b>카톡</b><span>새 메시지</span></span></p>
+                <div class="lane__path" aria-hidden="true">
+                  <span class="node node--phone"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></span><small>폰</small></span>
+                  <span class="wire wire--cut"></span>
+                  <span class="node"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><circle cx="12" cy="8.5" r="2.4"/><circle cx="12" cy="16" r="2"/></svg></span><small>톤엑스원</small></span>
+                  <span class="wire"></span>
+                  <span class="node node--amp"><span class="node__ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9h19"/><circle cx="12" cy="14" r="3"/></svg><svg class="calm" viewBox="0 0 24 24"><path d="m6.5 12.5 3.6 3.6L17.5 8.7"/></svg></span><small>앰프</small></span>
+                </div>
+                <p class="lane__out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.7 2.7L16.2 9.6"/></svg>카톡이 와도 앰프는 조용해요</p>
+              </figure>
+            </div>
+            <p class="sr-only" aria-live="polite" data-hush-live></p>
+          </div>
+        </article>
+        <article class="chapter" data-screen="setup-top" aria-labelledby="ch-d">
+          <div>
+            <h3 id="ch-d"><span class="slot" data-slot="1D" aria-hidden="true"></span>마스터 볼륨과 바이패스</h3>
+            <p>서 있으면 페달 노브 눈금이 잘 안 보여서 마스터 볼륨과 바이패스는 폰에서 바꾸게 했어요.</p>
+            <p class="try js-only"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>마스터 볼륨 노브를 돌려 보세요.</p>
+            <button class="go js-only" type="button" data-go="setup-top">데모 폰에서 해 보기</button>
+          </div>
+          <img class="shot" src="../img/ko-4-setup-480.webp" srcset="../img/ko-4-setup-480.webp 480w, ../img/ko-4-setup-960.webp 960w" sizes="(min-width: 640px) 210px, 240px" width="480" height="926" loading="lazy" alt="마스터 볼륨과 인풋 트림이 위에 있는 페달 설정 화면.">
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="need" aria-labelledby="need-title" data-screen="gig">
+      <h2 id="need-title">필요한 것</h2>
+      <dl class="needs">
+        <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="5" width="26" height="38" rx="4"/><circle cx="24" cy="16" r="5"/><circle cx="24" cy="33" r="4.5"/><path d="M6 14h5M37 14h5"/></svg>페달</dt><dd>원조 톤엑스원만 됩니다.</dd></div>
+        <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 38h6"/></svg>폰</dt><dd>USB OTG가 되는 안드로이드 12 이상</dd></div>
+        <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="18" width="12" height="12" rx="3"/><rect x="28" y="18" width="12" height="12" rx="3"/><path d="M20 24h8M4 24h4M40 24h4"/></svg>케이블</dt><dd>데이터 전송용 USB-C 케이블</dd></div>
+        <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="14" width="42" height="20" rx="4"/><circle cx="11" cy="24" r="3.5"/><circle cx="20" cy="24" r="3.5"/><circle cx="29" cy="24" r="3.5"/><circle cx="38" cy="24" r="3.5"/></svg>풋스위치 (선택)</dt><dd>M-VAVE 초콜릿 플러스</dd></div>
+      </dl>
+    </section>
+
+    <!-- 출시 날: 이 섹션을 플레이스토어 링크(https://play.google.com/store/apps/details?id=io.github.jumpingtallgiraffe.xonexhub)와 테스터 감사 인사가 담긴 짧은 섹션으로 바꾼다 -->
+    <section class="section" id="try" aria-labelledby="try-title" data-screen="gig">
+      <h2 id="try-title">출시 전 사전 체험</h2>
+      <div class="try-box">
+        <p>아직 플레이스토어 검색에는 안 나와요. 아래 세 단계면 출시 전에 먼저 설치됩니다.</p>
+        <ol class="steps">
+          <li><p>폰 플레이스토어의 구글 계정으로 <a href="https://groups.google.com/g/xonexhub-testers/about">테스터 그룹</a>에 가입합니다. 로그인해야 가입 버튼이 보여요.</p><button class="copy js-only" type="button" data-copy="https://groups.google.com/g/xonexhub-testers/about" data-done="복사했어요"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>링크 복사</span></button></li>
+          <li><p><a href="https://play.google.com/apps/testing/io.github.jumpingtallgiraffe.xonexhub">테스트 참여 페이지</a>를 열고 “테스터 되기”를 누릅니다.</p><button class="copy js-only" type="button" data-copy="https://play.google.com/apps/testing/io.github.jumpingtallgiraffe.xonexhub" data-done="복사했어요"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span>링크 복사</span></button></li>
+          <li><p>플레이스토어에서 XoneX hub를 설치합니다.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title" data-screen="gig">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <div class="faq">
+        <details><summary>폰으로 원조 톤엑스원을 조종할 수 있나요?</summary><p>네. 안드로이드 12 이상 폰에 USB-C 데이터 케이블로 페달을 꽂고 XoneX hub를 열면 됩니다. 프리셋을 바꾸고 앰프와 이펙트 값을 고쳐 페달에 저장해요.</p></details>
+        <details><summary>IK 공식 앱 TONEX Control은 원조 톤엑스원에서 되나요?</summary><p>안 됩니다. IK는 TONEX Control을 블루투스로 연결하는 TONEX ONE+와 TONEX Plug용으로 안내해요. 원조 톤엑스원에는 블루투스가 없습니다. XoneX hub는 USB로 연결해요.</p></details>
+        <details><summary>어떤 풋스위치를 쓸 수 있나요?</summary><p>M-VAVE 초콜릿 플러스를 블루투스 MIDI로 씁니다. 버튼 배치는 앱이 풋스위치에 직접 써 넣어서 PC가 필요 없어요. 펌웨어 FootCtrlPlus_016에서 확인했고 일반 초콜릿(Plus가 아닌 모델)은 지원하지 않습니다.</p></details>
+        <details><summary>아이폰에서도 되나요?</summary><p>안 됩니다. 안드로이드 전용이에요.</p></details>
+        <details><summary>어떤 안드로이드 폰이면 되나요?</summary><p>USB OTG가 되는 안드로이드 12 이상이면 됩니다. 개발자는 갤럭시 A15로 쓰고 있어요. 조건만 맞으면 서랍 속 공기계도 됩니다.</p></details>
+        <details><summary>바꾼 값을 페달에 저장할 수 있나요?</summary><p>네. 저장을 길게 누르면 프리셋에 남고 되돌리기를 길게 누르면 저장한 값으로 돌아갑니다. 저장할 때마다 폰에 백업도 남아요.</p></details>
+        <details><summary>무료인가요?</summary><p>지금은 무료예요. 나중에 일부 기능이 유료가 될 수도 있지만 아직 정하지 않았습니다.</p></details>
+        <details><summary>프리셋이 망가지지 않나요?</summary><p>앱은 프리셋 값과 이름만 바꾸고 펌웨어에는 손대지 않아요. 저장할 때마다 폰에 백업이 남고 설정 전체도 파일로 내보내고 가져옵니다. IK가 페달 펌웨어를 바꾸면 제가 앱을 고칠 때까지 연결이 안 될지도 몰라요.</p></details>
+        <details><summary>새 톤 모델(캡처)도 넣을 수 있나요?</summary><p>안 됩니다. 톤 모델은 PC의 IK TONEX 프로그램으로 넣고 XoneX hub로는 공연에서 씁니다.</p></details>
+        <details><summary>ONE+나 Plug, Pedal에서도 되나요?</summary><p>안 됩니다. 원조 톤엑스원에서만 확인했어요.</p></details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>IK Multimedia, M-VAVE와 관계가 없고 승인받지 않은 비공식 앱입니다. TONEX는 IK Multimedia Production Srl의 상표입니다.</p>
+    <div class="links">
+      <a href="../PRIVACY">개인정보 처리방침</a>
+      <a href="mailto:jumpingtallgiraffe@gmail.com">jumpingtallgiraffe@gmail.com</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+      <span>마지막 수정 <time datetime="2026-12-02">2026년 12월 2일</time></span>
+    </div>
+  </div>
+</footer>
+<script src="../sim.js" defer></script>
+</body>
+</html>

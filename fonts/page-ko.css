@@ -1,0 +1,22 @@
+/* NanumSquare Neo by NAVER (SIL Open Font License 1.1), subset to KS X 1001 hangul plus the characters on these pages. */
+@font-face {
+  font-family: 'NanumSquareNeo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(NanumSquareNeo-bRg.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquareNeoBold';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(NanumSquareNeo-cBd.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'NanumSquareNeoHeavy';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(NanumSquareNeo-eHv.woff2) format('woff2');
+}

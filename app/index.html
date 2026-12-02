@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>XoneX hub</title>
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="../fonts/app.css">
+<!-- landing copy: a mock hub answers the app's WebSocket in place of the phone's local server -->
+<script src="mock-hub.js"></script>
+<style>
+  /* landing copy: what a visitor cannot use here (legal texts, the log, the tutorial, the language row) is hidden */
+  #privacy-open, #legal-open, #log-save, #tut-open, #demo-offer-row, #demo-offer-note, #lang-row { display: none !important; }
+  /* landing copy: let a swipe that the app cannot use scroll the landing page */
+  html, body { overscroll-behavior: auto !important; }
+  /* the gig screen covers the tabs: the hidden page under it does not scroll, so a swipe there scrolls the landing page */
+  html:has(#gig:not(.hidden)) { overflow: hidden; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+</style>
+<style>
+  :root {
+    /* primitives */
+    --c-black: #000000; --c-gray-900: #121212; --c-gray-800: #1C1C1C; --c-gray-700: #2A2A2A;
+    --c-gray-500: #5A5A5A; --c-gray-600: #6B6B6B; --c-gray-300: #A0A0A0; --c-gray-100: #F2F2F2;
+    --c-amber-500: #F0A030; --c-red-500: #E5484D; --c-green-500: #3DD68C;
+    --c-block-gate: #7B6CF6; --c-block-amp: #E8453C; --c-block-cab: #F0A030; --c-block-comp: #D9469B; --c-block-mod: #E6B422; --c-block-delay: #6CC04A; --c-block-reverb: #3D8BFD;
+    /* semantic */
+    --bg: var(--c-black); --surface: var(--c-gray-900); --card: var(--c-gray-800); --line: var(--c-gray-700);
+    --fg: var(--c-gray-100); --fg-2: var(--c-gray-300); --fg-3: var(--c-gray-500);
+    --accent: var(--c-amber-500); --on-accent: var(--c-black); --danger: var(--c-red-500); --ok: var(--c-green-500);
+    /* scale */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+    --r-card: 8px; --r-btn: 6px; --touch: 48px;
+    --t-fast: 100ms; --t-norm: 150ms;
+    /* the OS font (user choice 2026-11-16): read best on the phone, and it has Hangul, so Korean and English match */
+    --font: Roboto, "Noto Sans KR", system-ui, sans-serif;   /* landing copy: Android's Roboto, self-hosted in ../fonts */
+    /* component */
+    --tab-h: 64px; --header-h: 120px;
+  }
+  @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t-norm: 0ms; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5; }
+  /* a long press never selects text or opens the callout anywhere (user 2026-11-17); fields still edit normally */
+  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  body { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); overscroll-behavior: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+  .num { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--accent); color: #000; }
+  /* Korean: sentences break between words */
+  :lang(ko) .confirm p, :lang(ko) .sub, :lang(ko) .hint, :lang(ko) .gr-note, :lang(ko) .about p, :lang(ko) #err, :lang(ko) .bk-err, :lang(ko) .srow .v { word-break: keep-all; }
+  #err .err-detail { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--fg-2); overflow-wrap: anywhere; }
+  /* a short tap on a hold button explains itself (first-time users tap, nothing happens, they think it is broken) */
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-h) + var(--s3) + env(safe-area-inset-bottom)); z-index: 9;   /* over gig mode and the sheets */
+          padding: var(--s2) var(--s4); border-radius: var(--r-btn); background: var(--card); border: 1px solid var(--accent); color: var(--fg);
+          font-size: 15px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+  .gr-v .seg button { min-width: 72px; height: var(--touch); text-transform: none; }
+  #lang-seg button { min-width: 64px; height: var(--touch); text-transform: none; }   /* "English", not "ENGLISH": a language name keeps its own case */
+  .hidden { display: none !important; }
+
+  /* header */
+  header { position: sticky; top: 0; z-index: 3; background: var(--surface); border-bottom: 1px solid var(--line);
+           padding: calc(var(--s2) + env(safe-area-inset-top)) var(--s4) var(--s2); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--touch); }
+  .status { display: flex; gap: 6px; min-width: 0; overflow: hidden; flex: 1; }
+  .status span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--fg-2); white-space: nowrap; }
+  .dot { display: inline-block; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--danger); }   /* off = hollow red ring; inline-block so SETUP's <i> dots get a size */
+  .status em { font-style: normal; color: var(--fg-2); margin-left: 2px; }
+  .status em:empty { display: none; }
+  :is(.status, #gig .g-dots) em.low::before { content: ""; display: inline-block; width: 14px; height: 8px; margin-right: 3px; vertical-align: 0;
+    border: 1.5px solid currentColor; border-radius: 2px; background: linear-gradient(to right, currentColor 25%, transparent 25%); }   /* low: a near-empty battery, not colour alone */
+  .status em.low { color: #FF6B6B; }   /* footswitch battery 20% or less; the lighter red reads on the dark bar (4.5:1) */
+  .dot.on { background: var(--ok); box-shadow: none; }
+  /* footswitch linked, no press heard yet: amber ring with a centre dot, told apart by shape too (UI UX review) */
+  .dot.wait { background: radial-gradient(var(--accent) 0 3px, transparent 3.5px); box-shadow: inset 0 0 0 2px var(--accent); }
+  /* the live footswitch label and preset name are the one thing read from 1-1.5 m: big */
+  .title { display: flex; align-items: center; gap: var(--s3); min-height: 76px; margin-top: var(--s1); }
+  .pc-chip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 84px; height: 76px; padding: 0 var(--s1);
+             border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); flex: 0 0 auto; }
+  .pc-chip b { font-size: 52px; font-weight: 900; line-height: .95; letter-spacing: -.02em; }
+  .pc-chip small { font-size: 12px; font-weight: 700; line-height: 1.2; }
+  /* the chip's height, fixed (user 2026-11-17): a long name gets a smaller font and as many lines as fit (fitTitle) */
+  .name { flex: 1; min-width: 0; font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere;
+          max-height: 76px; overflow: hidden; }
+  .title .tools { display: flex; flex-direction: column; gap: var(--s2); flex: 0 0 auto; }
+  .title .edit { position: relative; width: var(--touch); height: 38px; display: grid; place-items: center; color: var(--fg-2); }
+  .title .edit:active { color: var(--accent); }
+  .title .edit::after { content: ""; position: absolute; inset: -4px 0; }   /* 46 px hit areas, 8 px apart: they no longer overlap */
+  .title .edit svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* The one header bar (UI UX review 2026-11-17): most urgent only, one line. Red = a lost link; amber = needs setting
+     up (ToneX USB, unreadable store, Chocolate), tappable. */
+  #conn-bar { display: flex; align-items: center; margin-top: 6px; padding: 0 0 0 var(--s3); border-radius: var(--r-btn); background: var(--danger); color: #000;
+              font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: .02em; }
+  #conn-bar-text { flex: 1; min-width: 0; padding: 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #conn-bar.warn { background: var(--accent); cursor: pointer; }
+  /* ✕ (user 2026-11-17): the bar is 34 px tall; the hit area reaches 48 px above and below it */
+  #conn-bar-x { position: relative; flex: 0 0 auto; width: var(--touch); align-self: stretch; font-size: 18px; font-weight: 800; color: #000; }
+  #conn-bar-x::after { content: ""; position: absolute; inset: -7px 0; }
+  /* SETUP phone rows: [label] [status word] [button], a small note below */
+  :is(#setup-conn, #setup-choc) .k { white-space: nowrap; }
+  :is(#setup-conn, #setup-choc) .gr-v { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); }
+  :is(#setup-conn, #setup-choc) .gr-st { font-weight: 700; }
+  :is(#setup-conn, #setup-choc) .gr-st.ok { color: var(--ok); }
+  :is(#setup-conn, #setup-choc) .gr-st.warn { color: var(--accent); }
+  :is(#setup-conn, #setup-choc) .gr-st.idle { color: var(--fg-2); }
+  :is(#setup-conn, #setup-choc) .gr-note { white-space: pre-line; font-size: 13px; color: var(--fg-2); padding: 0 var(--s3) var(--s2); margin-top: calc(-1 * var(--s2)); }
+  #setup-choc .gr:not(:last-child) { border-bottom: 1px solid var(--line); }
+  :is(#setup-conn, #setup-choc) .gr .srow { border-bottom: 0; }
+  /* SETUP > Connections (user 2026-11-17: Connections and Gig ready are one card): one block per thing, its phone
+     permission (ToneX: USB, footswitch: Bluetooth) as an indented line under it, gig silence last */
+  #setup-conn > :not(:last-child) { border-bottom: 1px solid var(--line); }
+  #setup-conn .grp > .srow { border-bottom: 0; }
+  #setup-conn .gr.sub .srow { min-height: 40px; padding-left: var(--s5); }
+  #setup-conn .gr.sub .k { font-size: 13px; font-weight: 600; }
+  #setup-conn .gr.sub .gr-note { padding-left: var(--s5); }
+  /* SETUP > Backup */
+  #setup-backup .bk-btns { display: flex; gap: var(--s3); padding: var(--s3); }
+  #setup-backup .bk-btns .btn { flex: 1; height: var(--touch); display: inline-flex; align-items: center; justify-content: center;
+                                font-size: 14px; text-decoration: none; }
+  #setup-backup .bk-keep { padding: 0 var(--s3) var(--s3); }
+  #setup-backup .bk-keep .btn { width: 100%; height: var(--touch); font-size: 14px; }
+  #setup-backup .bk-err { color: #FF6B6B; }   /* red text on a card needs a lighter red than the danger fill (4.5:1) */
+  #setup-backup .srow .k { white-space: nowrap; }
+  /* copy-tone sheet */
+  #copy-sheet, #ask-sheet, #legal-sheet { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; }
+  #copy-sheet.hidden, #ask-sheet.hidden, #legal-sheet.hidden { display: none; }
+  #copy-sheet .panel, #ask-sheet .panel, #legal-sheet .panel { width: 100%; max-height: 80vh; max-height: 80dvh; display: flex; flex-direction: column; background: var(--card); border-top: 2px solid var(--fg-2);
+                       border-radius: 12px 12px 0 0; padding: var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); }
+  #copy-sheet h2, #ask-sheet h2, #legal-sheet h2 { margin: 0 0 var(--s1); font-size: 20px; font-weight: 700; }
+  /* SETUP > About > Licenses: long texts scroll inside the sheet and wrap, never sideways */
+  #legal-sheet .panel { height: 90vh; height: 90dvh; max-height: none; }
+  #legal-sheet .legal-body { flex: 1; min-height: 0; overflow-y: auto; margin: var(--s2) 0 var(--s3); }
+  #legal-sheet .legal-body h3 { margin: var(--s3) 0 var(--s1); font-size: 14px; font-weight: 700; color: var(--fg); }
+  #legal-sheet .legal-body h3:first-child { margin-top: 0; }
+  #legal-sheet .legal-body pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace;
+                                 font-size: 12px; line-height: 1.45; color: var(--fg-2); }
+  #legal-sheet .legal-body pre.err { color: #FF6B6B; }   /* red text on a card: the lighter red reads (4.5:1) */
+  #legal-sheet .row-btns { display: flex; }
+  #legal-sheet .row-btns .btn { flex: 1; height: var(--touch); }
+  #copy-sheet .sub { margin: 0 0 var(--s3); font-size: 15px; color: var(--fg-2); }
+  #copy-sheet .prow { background: var(--surface); }
+  #copy-sheet .list { overflow-y: auto; display: flex; flex-direction: column; gap: var(--s2); }
+  #copy-sheet .prow[disabled] { opacity: .35; }
+  #copy-sheet .confirm, #ask-sheet .confirm { display: flex; flex-direction: column; gap: var(--s3); }
+  #copy-sheet .confirm p, #ask-sheet .confirm p { margin: 0; font-size: 17px; line-height: 1.4; }
+  #ask-text { word-break: keep-all; overflow-wrap: anywhere; }   /* Korean questions break between words, not inside them */
+  #copy-sheet .confirm .hint { font-size: 14px; color: var(--fg-2); }
+  #copy-sheet .row-btns, #ask-sheet .row-btns { display: flex; gap: var(--s3); }
+  #copy-sheet .row-btns .btn, #ask-sheet .row-btns .btn { flex: 1; }
+  #copy-sheet .btn.danger, #ask-sheet .btn.danger { border-color: var(--danger); background: var(--danger); color: #000; font-weight: 800; }
+  #ask-sheet .btn.solid { font-weight: 800; }
+  /* the rename box looks like the name it edits (user 2026-11-17: it was one 20 px line): same size, wraps, grows
+     to three lines; its height follows the text (fitRename) */
+  .title .nm-in { flex: 1; min-width: 0; min-height: 48px; font: inherit; font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em;
+                  color: var(--fg); background: var(--card); border: 1px solid var(--accent); border-radius: 6px; padding: 4px var(--s2);
+                  resize: none; overflow: hidden; overflow-wrap: anywhere; display: block; }
+  @keyframes switched { 0%, 100% { color: var(--fg); } 25%, 75% { color: var(--accent); } 50% { color: var(--fg); } }
+  .title.switched .name { animation: switched .5s steps(1, end) 1; }
+  @media (prefers-reduced-motion: reduce) { .title.switched .name { animation: none; color: var(--accent); } }
+  .actions { display: flex; gap: var(--s4); flex: 0 0 auto; }
+  .actions .btn { padding: 0 var(--s3); }
+  .btn { height: var(--touch); padding: 0 var(--s4); border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--card);
+         font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); position: relative; overflow: hidden;
+         transition: background var(--t-fast), opacity var(--t-fast); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #btn-store, #btn-revert { touch-action: none; }   /* 0.8 s holds: the finger must not start a scroll */
+  /* every hold button: no system long-press (its own buzz at ~0.5 s read as "done" before the 0.8 s hold was;
+     user 2026-11-17); MainActivity also turns the WebView's long-press haptic off */
+  :is(#btn-store, #btn-revert, #gig-lock, #gig .g-slot) { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .btn:active { background: var(--line); }
+  .btn[disabled] { opacity: .4; cursor: default; }
+  .btn.primary { border-color: var(--accent); color: var(--accent); }
+  .btn.solid { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }   /* the one action to take (review 2026-11-17) */
+  .btn.text { border-color: transparent; background: transparent; color: var(--fg-2); }            /* a quiet way out (tutorial Skip) */
+  .btn .fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--accent); }
+  .btn .txt { position: relative; mix-blend-mode: difference; }
+  #btn-revert .fill { background: var(--fg); }
+  #btn-store.dirty { background: var(--accent); }   /* edits not STOREd yet: they are lost on a preset change */
+  #btn-store.dirty .txt { color: var(--on-accent); mix-blend-mode: normal; }
+  #btn-store.dirty .fill { background: var(--fg); }
+
+  /* views */
+  main { padding: var(--s3) var(--s4) var(--s4); }
+  section[data-view] { display: none; }
+  section[data-view].active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+
+  /* tab bar */
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; background: var(--surface); border-top: 1px solid var(--line);
+             height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+                    color: var(--fg-2); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+                    transition: color var(--t-norm); }
+  nav.tabs button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  nav.tabs button { position: relative; }
+  nav.tabs button.active { color: var(--accent); }
+  nav.tabs button.active::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+  nav.tabs button:active { color: var(--fg); }
+  /* editor: block tabs + one panel (desktop TONEX Editor layout) */
+  .tabs-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s1); margin: 0 0 var(--s2); }
+  .tab { display: flex; align-items: center; justify-content: center; min-width: 0; height: var(--touch); padding: 0 2px; overflow: hidden;
+         border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--card); color: var(--fg-2);
+         font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; transition: background var(--t-fast), color var(--t-fast); }
+  .tab.lit { background: var(--blk); border-color: var(--blk); color: #0B0B0B; }          /* block on: the whole tab carries its colour */
+  .tab.active { outline: 2px solid var(--fg); outline-offset: 2px; color: var(--fg); }   /* selected: a white ring (user 2026-11-17: not the bar) */
+  .tab.lit.active { color: #0B0B0B; }
+  .tab.is-unconfirmed { border: 2px dashed var(--danger); }
+  .tab.lit.is-unconfirmed { outline: 2px dashed #0B0B0B; outline-offset: -5px; }   /* red-on-red would vanish on AMP */
+  /* pedal-wide cab-sim bypass, drawn like the desktop Editor's badge: orange ground, black warning sign, bold caps */
+  .tab small { display: none; padding: 1px 3px; border-radius: 3px; background: var(--accent); color: #0B0B0B;
+               font-size: 8.5px; font-weight: 900; line-height: 1.1; letter-spacing: 0; }
+  .tab.bypass { flex-direction: column; gap: 3px; }
+  .tab.bypass small { display: block; }
+  .tab.bypass.lit small { background: #0B0B0B; color: var(--accent); }      /* the CAB tab itself is amber when lit */
+  .bypass-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); margin-bottom: var(--s3); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 6px; border-radius: 3px; background: var(--accent); color: #0B0B0B;
+           font-size: 13px; font-weight: 900; letter-spacing: .03em; line-height: 1.2; text-transform: uppercase; }
+  .badge svg { width: 15px; height: 15px; }
+  .tab.is-offline { opacity: .5; }
+  .panel { padding: var(--s3); border-top: 2px solid var(--blk); }
+  .panel-top { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s3); }
+  .pwr { width: var(--touch); height: var(--touch); border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; color: var(--fg-2); flex: 0 0 auto; }
+  .pwr.on { color: #0B0B0B; background: var(--blk); border-color: var(--blk); }
+  .pwr.on.muted { color: var(--blk); background: var(--surface); }          /* CAB set on while the pedal bypasses cabs globally */
+  .pwr svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .pwr-cell { justify-content: center; min-height: 104px; }
+  .knobs.four .knob svg { width: 56px; height: 56px; }
+  .knobs.four .pwr-cell { min-height: 96px; }
+  .pwr.is-unconfirmed { border: 2px dashed var(--danger); }
+  .pwr.is-offline { opacity: .4; pointer-events: none; }
+  .panel-top select { flex: 1; min-width: 120px; height: var(--touch); font: inherit; font-size: 15px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-btn); padding: 0 var(--s3); }
+  .knobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); align-items: start; }
+  .knobs.four { grid-template-columns: repeat(4, 1fr); }
+  .knob { display: flex; flex-direction: column; align-items: center; gap: var(--s1); min-height: 104px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .knob.sm { min-height: 84px; }
+  .knob .label { color: var(--fg-2); }
+  .knob svg { width: 60px; height: 60px; display: block; touch-action: none; }
+  .knob.sm svg { width: 44px; height: 44px; }
+  .knob .track { fill: none; stroke: var(--c-gray-600); stroke-width: 3; stroke-linecap: round; }
+  .knob:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-btn); }
+  .knob .arc { fill: none; stroke: var(--blk, var(--accent)); stroke-width: 3; stroke-linecap: round; }
+  #panel.blk-off .knob .arc { stroke: var(--fg-3); }   /* block off: its knobs look off too (review P2) */
+  #panel.blk-off .knob .val { color: var(--fg-2); }
+  .knob .body { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+  .knob .ptr { stroke: var(--fg); stroke-width: 4; stroke-linecap: round; }
+  .knob .mark { fill: var(--accent); }
+  .knob .val { font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--fg); min-height: 24px; }
+  .knob.sm .val { font-size: 16px; min-height: 20px; }
+  /* "the pedal has not confirmed this value": a dashed ring plus "!", so it reads on the red AMP block too */
+  .knob.is-unconfirmed .body { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: 4 3; }
+  .knob.is-unconfirmed .val::after { content: " !"; color: var(--danger); font-weight: 900; }
+  .knob.is-offline { opacity: .4; pointer-events: none; }
+  .seg.is-offline, select.is-offline { opacity: .4; pointer-events: none; }
+  .numbox { display: inline-flex; align-items: center; gap: var(--s1); }
+  .numbox .sign { height: var(--touch); min-width: 40px; padding: 0; font-size: 20px; letter-spacing: 0; }
+  .numbox:has(.sign) input { width: 60px; }
+  .knob input { width: 72px; height: var(--touch); font: inherit; font-size: 18px; text-align: center; color: var(--fg); background: var(--card);
+                border: 1px solid var(--accent); border-radius: var(--r-btn); }
+  .more { height: var(--touch); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-btn); color: var(--fg-2);
+          font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+  .panel-bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s3); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-btn); overflow: hidden; }
+  .seg.vert { flex-direction: column; }
+  .seg button { height: var(--touch); min-width: 48px; padding: 0 var(--s2); font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); white-space: nowrap;
+                transition: background var(--t-fast), color var(--t-fast); }
+  .seg:not(.vert) button + button { border-left: 1px solid var(--line); }
+  .seg.vert button + button { border-top: 1px solid var(--line); }
+  .seg button.on { background: var(--blk, var(--accent)); color: var(--on-accent); }
+  .seg.is-unconfirmed { border: 2px dashed var(--danger); }
+  .field { display: flex; flex-direction: column; gap: var(--s1); align-items: center; }
+  .field select { width: 100%; height: var(--touch); font: inherit; font-size: 14px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-btn); padding: 0 var(--s2); }
+  .field .seg { width: 100%; }
+  .field .seg button { flex: 1; }
+  .field .seg.vert button { flex: none; height: var(--touch); }   /* stacked: each choice keeps the 48 px floor */
+  /* presets */
+  .plist { display: flex; flex-direction: column; gap: var(--s2); }
+  .prow { display: flex; align-items: center; gap: var(--s3); min-height: 56px; padding: 0 var(--s3) 0 0; border-left: 3px solid transparent; text-align: left; width: 100%;
+          transition: border-color var(--t-fast), background var(--t-fast); }
+  .prow:active { background: var(--line); }
+  .prow.cur { background: var(--accent); border-color: var(--accent); }
+  .prow.cur .pc, .prow.cur .idx, .prow.cur .nm { color: var(--on-accent); }
+  .prow.cur .st { background: var(--on-accent); }
+  .prow .pc { width: 56px; text-align: center; font-size: 20px; font-weight: 900; color: var(--accent); }
+  .prow .pc.none { color: var(--fg-2); font-weight: 400; }   /* --fg-3 was 2.5:1 on a card */
+  .prow .idx { width: 32px; font-size: 12px; color: var(--fg-2); font-weight: 700; }
+  /* inside the same 56 px row: two 18 px lines, a longer name a smaller font and up to three lines (user 2026-11-17) */
+  .prow .nm { flex: 1; min-width: 0; font-size: 18px; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere;
+              max-height: 54px; overflow: hidden; }
+  .prow .st { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+  .plegend { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 0 var(--s2); font-size: 12px; font-weight: 700; color: var(--fg-2); }
+  .plegend i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  /* setup */
+  .setup h2 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); margin: var(--s5) 0 var(--s2); }
+  .setup h2:first-child { margin-top: 0; }
+  #setup-choc-wrap h2:first-child { margin-top: var(--s5); }   /* first in its wrapper, not in SETUP */
+  .srow .v .dot { margin-right: 6px; vertical-align: -1px; }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--touch); padding: var(--s1) var(--s3); border-bottom: 1px solid var(--line); }
+  .srow:last-child { border-bottom: 0; }
+  .srow .k { font-size: 14px; color: var(--fg-2); font-weight: 700; letter-spacing: .04em; }
+  .srow .v { font-size: 14px; color: var(--fg); display: inline-flex; align-items: center; gap: 8px; }
+  .srow .btn { flex: 0 0 auto; height: var(--touch); min-width: var(--touch); padding: 0 var(--s4); font-size: 14px; }   /* 48 px touch floor (design audit) */
+  /* SETUP > PEDAL: pedal-wide settings */
+  #setup-pedal.is-offline { opacity: .4; pointer-events: none; }
+  .gctl.is-na { opacity: .4; pointer-events: none; }
+  .gctl .na { font-size: 13px; color: var(--fg-2); }
+  /* the EDITOR's own 3-column knob grid, third cell empty, so size and spacing match it exactly (UI UX review) */
+  .gknobs { padding: var(--s3) var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+  .knob .zero { stroke: var(--fg-2); stroke-width: 2; }
+  .gstep { display: inline-flex; align-items: center; gap: var(--s2); }
+  .srow .gstep .gstepb { width: var(--touch); height: var(--touch); padding: 0; font-size: 22px; font-weight: 700;
+                         touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .gstep .gval { min-width: 76px; text-align: center; font-size: 20px; font-weight: 700; color: var(--fg); }
+  /* a write the pedal has not reported back within 1 s (knobs use the EDITOR's own .knob.is-unconfirmed) */
+  .srow.gctl.is-unconfirmed .gval, .srow.gctl.is-unconfirmed .gsw { outline: 2px dashed var(--danger); outline-offset: 2px; }
+  .srow.gctl.is-unconfirmed .gval::after, .srow.gctl.is-unconfirmed .gsw::after { content: " !"; color: var(--danger); font-weight: 900; }
+  .gknobs .knob .na { text-align: center; }
+  .gknobs .knob .label { white-space: nowrap; }      /* "MASTER VOLUME" on one line keeps both knobs level */
+  #setup-pedal .knob.is-offline { opacity: 1; }      /* the card already dims itself when offline: do not dim twice */
+  .gsw.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .about { padding: var(--s3); }
+  .about p { margin: 0 0 var(--s2); font-size: 12px; line-height: 1.5; color: var(--fg-2); }
+  .about p:last-child { margin-bottom: 0; }
+  .about .btn { height: var(--touch); padding: 0 var(--s4); font-size: 14px; margin-top: var(--s1); }
+  .about .btn { margin-right: var(--s2); }   /* a wrapped button lines up with the first (was margin-left on .btn + .btn) */
+  .about a.btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: top; text-decoration: none; }   /* Save log is a download link */
+  .about .btn[hidden] { display: none; }
+  /* STORE confirmation: the whole screen blinks amber once (vibration is not reliable on Samsung Internet over http) */
+  /* a soft amber glow around the screen edge, dark in the middle: visible, not blinding */
+  #flash { position: fixed; inset: 0; z-index: 9; opacity: 0; pointer-events: none;
+           box-shadow: inset 0 0 0 4px var(--accent), inset 0 0 60px 20px var(--accent); }
+  #flash.go { animation: storeflash .7s ease-out 1; }
+  @keyframes storeflash { 0% { opacity: .55; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #flash.go { animation: storeflash 1s steps(2, end) 1; } }
+  #err { position: fixed; left: var(--s4); right: var(--s4); bottom: calc(var(--tab-h) + var(--s3) + env(safe-area-inset-bottom)); z-index: 9;   /* a failed recall in gig mode must show */
+         background: var(--card); border: 2px solid var(--danger); color: var(--fg); border-radius: var(--r-btn); padding: var(--s3); font-size: 16px; font-weight: 600; }
+  #err::after { content: attr(data-close); display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--fg-2); }
+
+  /* ---- landscape (spec 2026-11-16): a phone on its side is ~360 px tall, so the tab bar becomes a rail on the left.
+     EDITOR keeps the header as a left column (block tabs at its foot) with the knobs on the right; PRESETS and SETUP
+     use the whole width (the left column would cut preset names). The PC hub's tall windows never match. ---- */
+  @media (orientation: landscape) and (max-height: 520px) {
+    :root { --rail: 76px; --lcol: 360px; }   /* 360: "● ToneX ◎ Foot 88%" + STORE + REVERT fit in English too (phone 2026-11-17) */
+    body { padding-bottom: 0; padding-left: calc(var(--rail) + env(safe-area-inset-left)); }
+    nav.tabs { top: 0; bottom: 0; right: auto; width: calc(var(--rail) + env(safe-area-inset-left)); height: auto;
+               flex-direction: column; border-top: 0; border-right: 1px solid var(--line); padding: 0 0 0 env(safe-area-inset-left); }
+    nav.tabs button { font-size: 10px; }
+    nav.tabs button.active::before { top: 28%; bottom: 28%; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; }   /* the rail: a bar on its left edge */
+    #hint, #err { bottom: var(--s3); }
+    body[data-tab="editor"] header { position: fixed; top: 0; bottom: 0; left: calc(var(--rail) + env(safe-area-inset-left)); width: var(--lcol);
+                                     border-bottom: 0; border-right: 1px solid var(--line); overflow: hidden; }
+    body[data-tab="editor"] .name { font-size: 24px; }   /* 3 lines in the same 76 px; longer names shrink (fitTitle) */
+    body[data-tab="editor"] .nm-in { font-size: 24px; }   /* the rename box matches the landscape title */
+    body[data-tab="editor"] main { margin-left: var(--lcol); padding: var(--s2) var(--s3); }
+    body[data-tab="editor"] #view-editor .tabs-strip { position: fixed; z-index: 4; bottom: var(--s3);
+      left: calc(var(--rail) + env(safe-area-inset-left) + var(--s3)); width: calc(var(--lcol) - 2 * var(--s3));
+      grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+    .knobs, .knobs.four { grid-template-columns: repeat(4, 1fr); }
+    .knobs.amp { grid-template-columns: repeat(3, 1fr); }   /* VOLUME GAIN ⏻ / BASS MID TREBLE / DEPTH PRESENCE MIX, as in portrait (user 2026-11-17) */
+    .knob { min-height: 92px; }
+    .knob svg { width: 52px; height: 52px; }
+    .knob .val { font-size: 18px; }
+    /* PRESETS / SETUP: the header keeps its top row (dots, Store, Revert) and the warning bar; only the big preset
+       title goes (review 2026-11-17 P0: hiding the whole header hid "ToneX not connected" and every other warning) */
+    body:is([data-tab="presets"], [data-tab="setup"]) header .title { display: none; }
+    body:is([data-tab="presets"], [data-tab="setup"]) main { padding: var(--s2) var(--s3); }
+    /* PRESETS: banks side by side (1 | 2, 3 | 4 …), each bank's A-D top to bottom, so a whole bank is on screen
+       (user 2026-11-16). dense: each row takes the first free cell in its column. */
+    .plist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
+    .plist .prow { grid-column: 1; }
+    .plist .prow:is(:nth-child(8n+5), :nth-child(8n+6), :nth-child(8n+7), :nth-child(8n+8)) { grid-column: 2; }
+    .plist .prow:nth-child(n+9):nth-child(4n+1) { margin-top: var(--s3); }   /* a gap above each next pair of banks */
+    /* snap below the header that stays on top (its warning bar shows here now), not under it: 1A / 2A were
+       hidden behind it and scrolling up snapped back (user 2026-11-17). --hdr-h is the header's live height. */
+    html:has(body[data-tab="presets"]) { scroll-snap-type: y proximity; scroll-padding-top: var(--hdr-h, 72px); }
+    .plist .prow:nth-child(8n+1) { scroll-snap-align: start; scroll-margin-top: var(--s2); }
+    /* SETUP: two columns of cards; a card and its heading never split */
+    body[data-tab="setup"] .setup { columns: 2; column-gap: var(--s3); }
+    .setup > * { break-inside: avoid; }
+    .setup h2 { break-after: avoid; }
+  }
+  /* landscape with the keyboard up (about 180 px left): the pinned block tabs would cover the rename / number box,
+     and the rail's labels pile up. Hide both until the keyboard goes (phone 2026-11-17). */
+  @media (orientation: landscape) and (max-height: 300px) {
+    body[data-tab="editor"] #view-editor .tabs-strip { display: none; }
+    nav.tabs button span { display: none; }
+  }
+  /* ---- end landscape ---- */
+
+  /* ---- gig mode (spec 2026-11-16): the preset, its number and what can ruin a song, read from 1-1.5 m. Over the
+     header and the tab bar, under the sheets. ---- */
+  /* the gig switch opens a screen: drawn as an outlined button, so it never looks like the current tab */
+  nav.tabs #tab-gig { color: var(--fg); margin: 6px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); }
+  #gig { position: fixed; inset: 0; z-index: 7; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; gap: var(--s2);
+         padding: calc(var(--s2) + env(safe-area-inset-top)) var(--s3) calc(var(--tab-h) + var(--s2) + env(safe-area-inset-bottom)); overflow: hidden; }   /* the bottom: the Edit button, where Gig was */
+  #gig.hidden { display: none; }
+  #gig .g-top { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); }
+  #gig .g-dots { display: flex; gap: var(--s3); flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: var(--fg-2); }
+  #gig .g-dots span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  #gig .g-dots span[hidden] { display: none; }   /* the hub dot: PC hub only (showsHub) */
+  #gig .g-dots em { font-style: normal; }
+  #gig .g-dots em.low { color: #FF6B6B; }
+  /* Edit sits exactly where the nav's Gig switch is, in both orientations (user 2026-11-17): placeGigExit copies its box */
+  #gig .g-exit { position: fixed; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+                 border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); color: var(--fg);
+                 font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  #gig .g-exit svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #gig .g-band { border-radius: var(--r-btn); padding: 10px 12px; font-size: 20px; font-weight: 900; line-height: 1.2; color: #000; background: var(--accent); }
+  #gig .g-band.danger { background: var(--danger); }
+  #gig .g-band.demo { background: var(--demo); }
+  /* ---- demo mode (spec 2026-11-17-demo-mode-and-tutorial-design §5.2): its own colour, never the "connected" green ---- */
+  :root { --demo: #7B6CF6; }
+  #conn-bar.demo { position: relative; background: var(--demo); cursor: pointer; }
+  #conn-bar.demo::after { content: ""; position: absolute; inset: -7px 0; }   /* tap = End demo: a 48 px hit area, like the ✕ (review 2026-11-17) */
+  #conn-bar.demo #conn-bar-x { display: none; }   /* the demo band always shows */
+  .dot.demo { background: var(--demo); box-shadow: none; }
+  .btn.is-disabled { opacity: .4; pointer-events: none; }
+  .demo-offer { padding: var(--s4); margin-bottom: var(--s3); }
+  .demo-offer h3 { margin: 0 0 var(--s1); font-size: 18px; font-weight: 800; }
+  .demo-offer p { margin: 0 0 var(--s3); font-size: 15px; line-height: 1.4; color: var(--fg-2); word-break: keep-all; }
+  .demo-offer .btn { width: 100%; height: var(--touch); font-size: 16px; font-weight: 800; }
+  #setup-demo .btn { height: var(--touch); padding: 0 var(--s4); }
+  .about .about-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s1); }
+  .about .about-row .k { font-size: 14px; font-weight: 700; color: var(--fg-2); }
+  .about .about-row .seg button { min-width: 64px; height: var(--touch); }
+  /* ---- tutorial cards (spec §3.7-3.9) ---- */
+  #tut { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,.7); display: flex; align-items: flex-end; justify-content: center; }
+  #tut.hidden { display: none; }
+  #tut .panel { width: 100%; max-width: 560px; background: var(--card); border-top: 2px solid var(--accent); border-radius: 12px 12px 0 0;
+                padding: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--s3); }
+  #tut .tut-step { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--accent); }
+  #tut h2 { margin: 0; font-size: 22px; font-weight: 800; }
+  #tut p { margin: 0; font-size: 17px; line-height: 1.45; min-height: 4.35em; word-break: keep-all; }
+  #tut .tut-dots { display: flex; gap: 6px; }
+  #tut .tut-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  #tut .tut-dots i.on { background: var(--accent); }
+  #tut .row-btns { display: flex; gap: var(--s2); }
+  #tut .row-btns .btn { flex: 1; height: var(--touch); font-size: 15px; font-weight: 800; }
+  #tut .row-btns.hidden { display: none; }
+
+  #gig .g-band.hidden { display: none; }
+  #gig .g-now { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); min-height: 0; }
+  #gig .g-chip { display: grid; place-items: center; min-width: 180px; height: 140px; padding: 0 var(--s3); border-radius: var(--r-card); background: var(--accent); color: var(--on-accent); }
+  #gig .g-chip b { font-size: 112px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+  #gig .g-chip small { font-size: 22px; font-weight: 800; line-height: 1; margin-top: -6px; }
+  #gig .g-chip small:empty { display: none; }
+  /* the name always takes its full line count, so the chip never moves when a name wraps differently (user 2026-11-17) */
+  #gig .g-name { font-size: 40px; font-weight: 800; line-height: 1.1; height: 88px; overflow-wrap: anywhere; overflow: hidden; }   /* 2 lines at 40 px; a longer name shrinks (fitGigText) */
+  #gig .g-fill { display: none; }
+  #gig .g-right { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s3); }   /* takes the space left; the bank grows into it */
+  /* 2 x 2 (was one row of four, too narrow for a name): each tile has room for two lines of name */
+  #gig .g-bank { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--s2); }   /* the space left, never more: under a band the names shrink (fitGigText), the tiles never spill onto the blocks */
+  /* fixed size, label on top (user 2026-11-17: the tiles grew and shrank with how a name wrapped): label + two name lines */
+  #gig .g-slot { min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--card); padding: 6px 8px; text-align: left; }
+  #gig .g-slot b { display: block; flex: 0 0 auto; font-size: 20px; font-weight: 900; line-height: 1.2; color: var(--accent); }
+  /* two lines tall; a longer name gets a smaller font (fitGigText), never "…" (user 2026-11-17) */
+  #gig .g-slot span { display: block; flex: 1; min-height: 0; overflow: hidden; overflow-wrap: anywhere;
+                      font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--fg-2); }
+  #gig .g-slot { position: relative; overflow: hidden; }
+  #gig .g-slot .fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--accent); opacity: .35; pointer-events: none; }
+  #gig .g-slot > :not(.fill) { position: relative; }
+  #gig .g-slot.cur { background: var(--accent); border-color: var(--accent); }
+  #gig .g-slot.cur b, #gig .g-slot.cur span { color: var(--on-accent); }
+  #gig .g-slot:disabled { opacity: .4; }
+  #gig .g-blocks { flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  /* off: outline only, readable grey (was --fg-3, 2.7:1); on: filled in the block colour */
+  #gig .g-blk { min-height: 44px; border-radius: var(--r-btn); border: 1px solid var(--line); background: transparent; color: var(--fg-2);
+                display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2px 4px; }
+  #gig .g-blk b { font-size: 14px; font-weight: 900; letter-spacing: .02em; }
+  #gig .g-blk span { font-size: 11px; font-weight: 700; white-space: nowrap; }
+  #gig .g-blk span:empty { display: none; }
+  #gig .g-blk.on { background: var(--blk); border-color: var(--blk); color: #0B0B0B; }
+  #gig .g-vol { flex: 0 0 auto; display: flex; align-items: center; gap: var(--s3); }
+  #gig .g-vol .lb { flex: 0 1 auto; font-size: 14px; font-weight: 800; letter-spacing: .06em; color: var(--fg-2); }
+  #gig .g-vol button { width: 72px; height: 56px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--card); font-size: 30px; font-weight: 700;
+                       touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  /* the volume lock (user 2026-11-17): a tap locks, a hold (filling bar) unlocks; locked, [−]/[+] are dimmed */
+  #gig .g-lock { position: relative; overflow: hidden; flex: 0 0 auto; margin-right: auto;   /* right of the label, the space after it */ width: 56px; height: 56px; border-radius: var(--r-card);
+                 border: 1px solid var(--line); background: var(--card); color: var(--fg-2); display: grid; place-items: center;
+                 touch-action: none; user-select: none; -webkit-user-select: none; }
+  #gig .g-lock svg { position: relative; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #gig .g-lock .fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--accent); opacity: .35; pointer-events: none; }
+  #gig .g-lock .open { display: none; }
+  #gig.vol-unlocked .g-lock .shut { display: none; }
+  #gig.vol-unlocked .g-lock .open { display: inline; }
+  #gig:not(.vol-unlocked) .g-lock { color: var(--accent); border-color: var(--accent); }
+  #gig:not(.vol-unlocked) :is(#gig-down, #gig-up) { opacity: .35; }
+  #gig .g-vol output { min-width: 72px; text-align: center; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #gig { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr; column-gap: var(--s4); row-gap: var(--s2); }
+    /* the warning sits in the top row, right of the dots and battery (user 2026-11-17): the tiles get its row */
+    #gig .g-top { grid-row: 1; grid-column: 1 / -1; }
+    #gig .g-band { grid-row: 1; grid-column: 2; align-self: center; font-size: 16px; padding: 6px 10px; }
+    #gig .g-now { grid-row: 2; grid-column: 1; justify-content: center; }
+    #gig .g-chip { height: 140px; min-width: 170px; }
+    #gig .g-chip b { font-size: 112px; }
+    #gig .g-name { font-size: 36px; height: 80px; }   /* 2 lines at 36 px */
+    #gig .g-fill { display: none; }
+    #gig { padding-left: calc(var(--rail) + env(safe-area-inset-left) + var(--s3)); padding-bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }   /* Edit on the rail, where Gig was */
+    #gig .g-right { grid-row: 2; grid-column: 2; gap: var(--s2); }
+    #gig .g-bank { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #gig .g-slot b { font-size: 16px; }
+    #gig .g-bank { gap: 6px; grid-auto-rows: minmax(0, 1fr); }   /* under a warning band the names shrink to fit */
+    #gig .g-right { gap: 6px; }
+    #gig .g-lock { width: 48px; height: 48px; }
+    #gig .g-blocks { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    #gig .g-blk { min-height: 40px; }
+    #gig .g-blk b { font-size: 11px; }
+    #gig .g-blk span { font-size: 9px; }
+    #gig .g-vol button { width: 60px; height: 48px; }
+  }
+</style>
+</head>
+<body data-tab="editor">
+<header>
+  <div class="topbar">
+    <div class="status">
+      <span id="hdr-hub" class="hidden"><i id="dot-hub" class="dot"></i><span data-i18n="hdr.hub">Hub</span></span>   <!-- PC hub only (showsHub) -->
+      <span><i id="dot-pedal" class="dot"></i><span data-i18n="hdr.pedal">Pedal</span></span>
+      <span><i id="dot-foot" class="dot"></i><span data-i18n="hdr.foot">Foot</span><em id="foot-batt" class="num"></em></span>
+    </div>
+    <div class="actions">
+      <button id="btn-store" class="btn primary" aria-label="Store (hold)" data-i18n-aria="hdr.storeHold"><span class="fill"></span><span class="txt" data-i18n="hdr.store">Store</span></button>
+      <button id="btn-revert" class="btn" disabled aria-label="Revert (hold)" data-i18n-aria="hdr.revertHold"><span class="fill"></span><span class="txt" data-i18n="hdr.revert">Revert</span></button>
+    </div>
+  </div>
+  <div class="title">
+    <div class="pc-chip"><b id="pc-chip">—</b><small id="row-num" class="num"></small></div>
+    <div id="preset-name" class="name">—</div>
+    <div class="tools">
+      <button id="btn-rename" class="edit" type="button" aria-label="Rename preset" title="Rename" data-i18n-aria="hdr.renameAria" data-i18n-title="hdr.rename">
+        <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+      </button>
+      <button id="btn-copy" class="edit" type="button" aria-label="Copy this tone to another row" title="Copy tone" data-i18n-aria="hdr.copyAria" data-i18n-title="hdr.copy">
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="conn-bar" class="hidden"><span id="conn-bar-text" role="status"></span><button id="conn-bar-x" type="button" aria-label="Close" data-i18n-aria="bar.close">✕</button></div>
+</header>
+
+<main>
+  <section id="view-editor" data-view="editor" class="active">
+    <div id="demo-offer" class="card demo-offer hidden"><h3 data-i18n="demo.offerTitle">Try it without a ToneX</h3><p data-i18n="demo.offerText">Look around every screen with a demo.</p><button id="demo-offer-btn" class="btn solid" type="button" data-i18n="demo.try">Try the demo</button></div>
+    <div id="tabs" class="tabs-strip" role="tablist"></div>
+    <div id="panel" class="card panel" role="tabpanel"></div>
+  </section>
+  <section id="view-presets" data-view="presets"><p class="plegend"><i></i><span data-i18n="presets.legend">Stored preset</span></p><div id="plist" class="plist"></div></section>
+  <section id="view-setup" data-view="setup" class="setup">
+    <div id="setup-demo-wrap" class="hidden"><div class="card" id="setup-demo"><div class="srow"><span class="k" data-i18n="demo.label">Demo mode</span><span class="v"><button id="setup-demo-btn" class="btn" type="button"></button></span></div></div></div>
+    <h2 data-i18n="setup.h.pedal">Pedal</h2>
+    <div class="card" id="setup-pedal"></div>
+    <h2 data-i18n="setup.h.conn">Connections</h2>
+    <!-- on the phone it also carries what a gig needs from the phone, each with its fix (user 2026-11-17: the
+         Gig ready card merged in). The footswitch map and Stored patches / Clear card are gone: 1A is always #1. -->
+    <div class="card" id="setup-conn"></div>
+    <div id="setup-choc-wrap" class="hidden"><h2>Chocolate</h2><div class="card" id="setup-choc"></div></div>
+    <h2 data-i18n="setup.h.backup">Backup</h2>
+    <div class="card" id="setup-backup"></div>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    <h2 data-i18n="setup.h.hub">Hub</h2>
+    <div class="card"><div class="srow"><span class="k" data-i18n="setup.address">Address</span><span class="v num" id="setup-host"></span></div>
+      <div class="srow"><span class="k" data-i18n="setup.wake">Keep awake</span><span class="v" id="setup-wake"></span></div>
+      <div class="srow"><span class="k" data-i18n="setup.gigHold">Hold to switch in GIG</span><span class="v"><span class="seg" id="gig-hold-seg"><button type="button" data-v="1" data-i18n="demo.on">On</button><button type="button" data-v="0" data-i18n="demo.off">Off</button></span></span></div>
+      <!-- language (spec 2026-11-16): the two language names are written in their own language, untranslated -->
+      <div class="srow hidden" id="lang-row"><span class="k" data-i18n="setup.lang.label">Language</span><span class="v"><span class="seg" id="lang-seg">
+        <button type="button" data-lang="auto" data-i18n="lang.auto">Auto</button><button type="button" data-lang="ko" lang="ko">한국어</button><button type="button" data-lang="en" lang="en">English</button>
+      </span></span></div></div>
+    <h2 data-i18n="setup.h.about">About</h2>
+    <div class="card about">
+      <div class="about-row hidden" id="demo-offer-row"><span class="k" data-i18n="demo.offerLabel">Show demo buttons</span><span class="seg" id="demo-offer-seg"><button type="button" data-v="1" data-i18n="demo.on">On</button><button type="button" data-v="0" data-i18n="demo.off">Off</button></span></div>
+      <p class="hidden" id="demo-offer-note" data-i18n="demo.offerNote">Off hides the demo buttons.</p>
+      <p data-i18n="about.p1">Unofficial app. Not affiliated with, endorsed by, or supported by IK Multimedia. TONEX is a trademark of IK Multimedia Production S.r.l.</p>
+      <p data-i18n="about.p2">ToneX firmware updates may change the USB protocol and break this app without notice.</p>
+      <p data-i18n="about.p3">Not affiliated with M-VAVE. Writing the Chocolate Plus settings from this app is at your own risk.</p>
+      <p data-i18n="about.p4">USB protocol knowledge from TonexOneController by Greg Smith (Apache-2.0) and tonex_controller by vit3k (MIT). Full texts: NOTICE.md and licenses/ in the app package.</p>
+      <button id="privacy-open" class="btn" type="button" data-i18n="about.privacy">Privacy</button>
+      <button id="legal-open" class="btn" type="button" data-i18n="about.licenses">Licenses</button>
+      <!-- phone only (render shows it): release builds cannot `adb run-as`, so the user saves the log for a report -->
+      <a id="log-save" class="btn" href="/api/log" download hidden data-i18n="about.saveLog">Save log</a>
+      <button id="tut-open" class="btn hidden" type="button" data-i18n="tut.replay">Show the tutorial again</button>
+    </div>
+  </section>
+</main>
+
+<div id="copy-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="copy-title">
+  <div class="panel">
+    <h2 id="copy-title" data-i18n="copy.title">Copy tone</h2>
+    <p id="copy-sub" class="sub"></p>
+    <div id="copy-list" class="list"></div>
+    <div id="copy-confirm" class="confirm hidden">
+      <p id="copy-text"></p>
+      <p class="hint" data-i18n="copy.hint">The copy keeps the original name. To rename it, recall that row and tap the pencil.</p>
+      <div class="row-btns"><button id="copy-back" class="btn" type="button" data-i18n="btn.back">Back</button><button id="copy-go" class="btn danger" type="button" data-i18n="btn.overwrite">Overwrite</button></div>
+    </div>
+    <div class="row-btns" id="copy-cancel-row" style="margin-top: var(--s3)"><button id="copy-cancel" class="btn" type="button" data-i18n="btn.cancel">Cancel</button></div>
+  </div>
+</div>
+<div id="tut" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+  <div class="panel">
+    <div class="tut-step num" id="tut-step"></div>
+    <h2 id="tut-title"></h2>
+    <p id="tut-text"></p>
+    <div class="tut-dots" id="tut-dots"></div>
+    <div class="row-btns" id="tut-nav"><button id="tut-skip" class="btn text" type="button" data-i18n="tut.skip">Skip</button><button id="tut-prev" class="btn" type="button" data-i18n="tut.prev">Back</button><button id="tut-next" class="btn primary" type="button" data-i18n="tut.next">Next</button></div>
+    <div class="row-btns hidden" id="tut-end"><button id="tut-demo" class="btn" type="button" data-i18n="tut.demo">Try the demo</button><button id="tut-start" class="btn primary" type="button" data-i18n="tut.start">Start</button></div>
+  </div>
+</div>
+<div id="ask-sheet" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <div class="panel">
+    <h2 id="ask-title"></h2>
+    <div class="confirm">
+      <p id="ask-text"></p>
+      <div class="row-btns"><button id="ask-no" class="btn" type="button" data-i18n="btn.back">Back</button><button id="ask-yes" class="btn danger" type="button" data-i18n="btn.ok">OK</button></div>
+    </div>
+  </div>
+</div>
+<div id="legal-sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+  <div class="panel">
+    <h2 id="legal-title" data-i18n="about.licenses">Licenses</h2>
+    <div id="legal-body" class="legal-body"></div>
+    <div class="row-btns"><button id="legal-close" class="btn" type="button" data-i18n="btn.close">Close</button></div>
+  </div>
+</div>
+<div id="flash" aria-hidden="true"></div>
+<div id="err" class="hidden" role="alert"></div>
+<div id="hint" class="hidden" role="status"></div>
+
+<nav class="tabs" aria-label="Main" data-i18n-aria="nav.main">
+  <button id="tab-editor" class="active" data-tab="editor" aria-label="Editor" data-i18n-aria="nav.editor">
+    <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span data-i18n="nav.editor">Editor</span>
+  </button>
+  <button id="tab-presets" data-tab="presets" aria-label="Presets" data-i18n-aria="nav.presets">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="4" cy="6" r=".5"/></svg>
+    <span data-i18n="nav.presets">Presets</span>
+  </button>
+  <button id="tab-setup" data-tab="setup" aria-label="Setup" data-i18n-aria="nav.setup">
+    <svg viewBox="0 0 24 24"><path d="M9.75 4.74 L10.01 2.20 L13.99 2.20 L14.25 4.74 L15.55 5.28 L17.53 3.67 L20.33 6.47 L18.72 8.45 L19.26 9.75 L21.80 10.01 L21.80 13.99 L19.26 14.25 L18.72 15.55 L20.33 17.53 L17.53 20.33 L15.55 18.72 L14.25 19.26 L13.99 21.80 L10.01 21.80 L9.75 19.26 L8.45 18.72 L6.47 20.33 L3.67 17.53 L5.28 15.55 L4.74 14.25 L2.20 13.99 L2.20 10.01 L4.74 9.75 L5.28 8.45 L3.67 6.47 L6.47 3.67 L8.45 5.28Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <span data-i18n="nav.setup">Setup</span>
+  </button>
+  <!-- not a tab: switches gig mode on (spec 2026-11-16; the 384 px header has no room for a third button) -->
+  <button id="tab-gig" type="button" aria-label="Gig mode" data-i18n-aria="nav.gig">
+    <svg viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M8 7a4 4 0 0 0 8 0"/><path d="M7 21h10"/><path d="M12 13v8"/></svg>
+    <span data-i18n="nav.gig">Gig</span>
+  </button>
+</nav>
+
+<!-- gig mode: drawn by renderGig from gigScreen (gig.js). Taps: a slot of this bank, master volume, Edit. -->
+<div id="gig" class="hidden" role="region" aria-label="Gig mode" data-i18n-aria="nav.gig">
+  <div class="g-top">
+    <div class="g-dots">
+      <span id="gig-hub"><i class="dot"></i><span data-i18n="hdr.hub">Hub</span></span>
+      <span><i class="dot"></i><span data-i18n="hdr.pedal">ToneX</span></span>
+      <span><i class="dot"></i><span data-i18n="hdr.foot">Foot</span><em class="num"></em></span>
+    </div>
+    <button id="gig-exit" class="g-exit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n="gig.exit">Edit</span></button>
+  </div>
+  <div id="gig-band" class="g-band hidden" role="alert"></div>
+  <div class="g-now"><div class="g-chip"><b id="gig-label">—</b><small id="gig-num"></small></div><div id="gig-name" class="g-name">—</div></div>
+  <div class="g-fill"></div>
+  <div class="g-right">
+    <div id="gig-bank" class="g-bank"></div>
+    <div id="gig-blocks" class="g-blocks"></div>
+    <div class="g-vol">
+      <span class="lb">MASTER VOLUME</span>
+      <button id="gig-lock" class="g-lock" type="button" aria-pressed="true" aria-label="Volume lock" data-i18n-aria="gig.lock"><i class="fill"></i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path class="shut" d="M8 11V7a4 4 0 0 1 8 0v4"/><path class="open" d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg></button>
+      <button id="gig-down" type="button" aria-label="Master volume down" data-i18n-aria="gig.volDown">−</button>
+      <output id="gig-vol">—</output>
+      <button id="gig-up" type="button" aria-label="Master volume up" data-i18n-aria="gig.volUp">+</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { formatName, pcLabel, validateName, copyTargets, copyConfirmText, footState, footRow, footBattery, showsHub, headerBar, keepClosed, backAction, fitFontSize } from "./ui-core.js?v=20261202a";
+import { t, resolveLang, startLang, applyStatic, errorText, langRowVisible } from "./i18n.js?v=20261202a";
+
+/* ---- language (spec 2026-11-16): the hub stores the setting; this device remembers the last language it drew so a
+   cold start never flashes the other one. LANG is "ko" or "en". ---- */
+let LANG = (() => { let hint = null; try { hint = localStorage.getItem("lang"); } catch (e) {} return startLang(hint, navigator.language); })();
+const T = (key, params = {}) => t(key, params, LANG);
+document.documentElement.lang = LANG;
+applyStatic(document, LANG);
+document.getElementById("err").dataset.close = T("err.tapClose");
+function applyLang(l) {          // called when the hub's setting (or the phone language under Auto) changes
+  if (l === LANG) return;
+  LANG = l;
+  document.documentElement.lang = l;
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  applyStatic(document, l);
+  $("err").dataset.close = T("err.tapClose");
+  for (const b of document.querySelectorAll("[data-aria-key]")) b.setAttribute("aria-label", T(b.dataset.ariaKey, { name: b.dataset.ariaName }));
+  if (askDone) askDone(false);                 // an open sheet would mix languages: close it (nothing is sent)
+  if (copySrc) closeCopy();
+  setupKey = backupKey = "";      // SETUP cards redraw in the new language
+  panelKey = null;                             // so does the EDITOR panel
+  if (state) { renderHeader(state); for (const cb of viewHandlers) { try { cb(state); } catch (e) { console.error(e); } } }
+  renderConnBar();
+}
+
+export let state = null;
+let ws = null;
+const viewHandlers = [];
+export function onView(cb) { viewHandlers.push(cb); }
+export function send(obj) {
+  if (!(ws && isSendable(ws.readyState))) return false;
+  ws.send(JSON.stringify(obj));
+  return true;
+}
+const offlineHooks = [];
+export let offline = false;
+export function onOffline(cb) { offlineHooks.push(cb); }
+let barKind = null;   // what the header bar shows now: its tap acts on it
+let barClosed = new Set();   // kinds closed with ✕; kept while their problem lasts (keepClosed), not across restarts
+function renderConnBar() {
+  const bar = $("conn-bar");
+  barClosed = keepClosed(barClosed, state, offline);
+  const b = headerBar(state, offline, LANG, barClosed);
+  barKind = b ? b.kind : null;
+  $("conn-bar-text").textContent = b ? b.text : "";
+  bar.classList.toggle("hidden", !b);
+  bar.classList.toggle("warn", !!b && b.tone === "warn");
+  bar.classList.toggle("demo", !!b && b.tone === "demo");
+  const acts = !!b && (b.tone === "warn" || b.tone === "demo");
+  if (acts) { bar.setAttribute("role", "button"); bar.tabIndex = 0; } else { bar.removeAttribute("role"); bar.removeAttribute("tabindex"); }
+}
+// the header's height for landscape PRESETS' scroll snapping (scroll-padding-top): it grows with a warning bar
+new ResizeObserver(() => document.documentElement.style.setProperty("--hdr-h", document.querySelector("header").offsetHeight + "px"))
+  .observe(document.querySelector("header"));
+function setOffline(off) {
+  offline = off;
+  renderConnBar();
+  document.querySelectorAll(".ctl").forEach((c) => c.classList.toggle("is-offline", off));
+  $("btn-store").disabled = off;
+  if (off) $("btn-revert").disabled = true;
+  if (off) for (const cb of offlineHooks) { try { cb(); } catch (e) { console.error(e); } }
+  renderGig();   // the gig band says "hub lost" while off (called from socket events, after this module has run)
+}
+
+const $ = (id) => document.getElementById(id);
+
+/* ---- tabs ---- */
+for (const btn of document.querySelectorAll("nav.tabs button[data-tab]")) {   // not the gig switch
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
+}
+function showTab(name) {
+  document.body.dataset.tab = name;   // landscape lays each tab out its own way
+  requestAnimationFrame(fitTitle);    // the title's size depends on the tab's layout (landscape)
+  for (const b of document.querySelectorAll("nav.tabs button")) {
+    b.classList.toggle("active", b.dataset.tab === name);
+    if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  for (const s of document.querySelectorAll("section[data-view]")) s.classList.toggle("active", s.dataset.view === name);
+  try { localStorage.setItem("tab", name); } catch (e) {}
+  if (name === "presets") { const cur = document.querySelector(".prow.cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
+  else window.scrollTo(0, 0);
+}
+try { const t = localStorage.getItem("tab"); if (t) showTab(t); } catch (e) {}
+
+/* ---- header ---- */
+let headerRow = null;
+let storeSentAt = 0;                 // STORE held to completion; waiting for the hub to confirm (has_snapshot)
+export function flashScreen() {
+  const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+  setTimeout(() => f.classList.remove("go"), 1000);
+}
+let renaming = null;                 // { row, input } while the header name field is open
+// errors stay until tapped (a 4 s strip is missed mid-song)
+function showErr(lead, detail = "") {
+  const e = $("err"); e.textContent = lead;
+  if (detail) { const d = document.createElement("span"); d.className = "err-detail"; d.textContent = detail; e.appendChild(d); }
+  e.classList.remove("hidden");
+}
+$("err").addEventListener("click", () => $("err").classList.add("hidden"));
+function openRename() {
+  if (renaming || !state || state.row == null || offline) return;
+  const row = state.row, nameEl = $("preset-name");
+  // a textarea so the name wraps on two or three lines like the title it replaces (user 2026-11-17); Enter still
+  // finishes it, and newlines never get in (a paste turns them into spaces)
+  const inp = document.createElement("textarea");
+  inp.rows = 1; inp.autocomplete = "off"; inp.className = "nm-in"; inp.maxLength = 32; inp.autocapitalize = "off"; inp.spellcheck = false;
+  inp.inputMode = "email";   // Samsung keyboard / Gboard open the English layout (names are ASCII only); spaces still type
+  inp.value = state.name || ""; inp.setAttribute("aria-label", T("hdr.nameAria"));
+  const fitRename = () => { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + 2 + "px"; };
+  inp.addEventListener("input", () => {
+    if (/[\r\n]/.test(inp.value)) { const at = inp.selectionStart; inp.value = inp.value.replace(/[\r\n]+/g, " "); inp.selectionStart = inp.selectionEnd = at; }
+    fitRename();
+  });
+  nameEl.replaceWith(inp); renaming = { row, input: inp }; fitRename(); inp.focus(); inp.select();
+  let done = false;
+  const close = (apply) => {
+    if (done) return;
+    done = true; renaming = null;
+    inp.replaceWith(nameEl);
+    if (!apply || inp.value.trim() === (state.name || "")) return;
+    const r = validateName(inp.value, LANG);
+    if (!r.ok) { showErr(r.error); return; }
+    if (send({ op: "rename", row, name: r.name })) { nameEl.textContent = formatName(r.name); showHint(T("rename.sent")); }   // state confirms or corrects it
+    else showErr(T("err.hubOffline"));
+  };
+  inp.enterKeyHint = "done";
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); close(true); } if (e.key === "Escape") close(false); });
+  inp.addEventListener("blur", () => {                   // a stray tap elsewhere must not rename the preset...
+    if (!done && inp.value.trim() !== (state.name || "")) showHint(T("rename.cancelled"));   // ...but says so (review P2)
+    close(false);
+  });
+}
+$("btn-rename").addEventListener("click", openRename);
+
+/* ---- copy tone: pick a target row, confirm, send ---- */
+let copySrc = null;                  // { row, name } while the sheet is open
+function closeCopy() { copySrc = null; $("copy-sheet").classList.add("hidden"); }
+function copyStep(confirming) {
+  $("copy-list").classList.toggle("hidden", confirming);
+  $("copy-sub").classList.toggle("hidden", confirming);
+  $("copy-cancel-row").classList.toggle("hidden", confirming);
+  $("copy-confirm").classList.toggle("hidden", !confirming);
+}
+function openCopy() {
+  if (copySrc || !state || state.row == null || offline) return;
+  copySrc = { row: state.row, name: state.name || "" };
+  $("copy-sub").textContent = T("copy.sub", { n: copySrc.row + 1, name: copySrc.name });
+  const list = $("copy-list"); list.textContent = "";
+  for (const t of copyTargets(state.names, state.map, copySrc.row)) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "prow card"; b.disabled = t.disabled;
+    b.innerHTML = `<span class="pc"></span><span class="idx num"></span><span class="nm"></span>`;
+    b.querySelector(".pc").textContent = t.pc; b.querySelector(".pc").classList.toggle("none", t.pc === "—");
+    b.querySelector(".idx").textContent = t.idx; b.querySelector(".nm").textContent = t.name;
+    b.addEventListener("click", () => {
+      $("copy-text").textContent = copyConfirmText(t.row, t.name, copySrc.name, LANG);
+      $("copy-go").onclick = () => {
+        if (!send({ op: "copy", src: copySrc.row, dst: t.row })) showErr(T("err.hubOffline"));
+        else showHint(T("copy.sent", { n: t.row + 1 }));   // a failure comes back as an error
+        closeCopy();
+      };
+      copyStep(true);
+    });
+    list.appendChild(b);
+  }
+  copyStep(false);
+  $("copy-sheet").classList.remove("hidden");
+  for (const n of $("copy-list").querySelectorAll(".nm")) fitClamp(n, 13);   // same rows as PRESETS: whole names
+  const first = $("copy-list").querySelector("button:not([disabled])"); if (first) first.focus();
+}
+$("btn-copy").addEventListener("click", openCopy);
+$("copy-cancel").addEventListener("click", closeCopy);
+$("copy-back").addEventListener("click", () => copyStep(false));
+$("copy-sheet").addEventListener("click", (e) => { if (e.target.id === "copy-sheet") closeCopy(); });   // tap the dim area
+onOffline(closeCopy);
+onOffline(() => { if (renaming) { renaming.input.blur(); } });     // hub gone: drop the field (blur cancels)
+function renderHeader(v) {
+  if (copySrc && v.row !== copySrc.row) closeCopy();
+  if (renaming && v.row !== renaming.row) { const i = renaming.input; renaming = null; i.replaceWith($("preset-name")); }   // row changed under the field: discard
+  if (storeSentAt && v.has_snapshot && Date.now() - storeSentAt < 3000) { storeSentAt = 0; flashScreen(); }
+  else if (storeSentAt && Date.now() - storeSentAt >= 3000) storeSentAt = 0;
+  $("hdr-hub").classList.toggle("hidden", !showsHub(v));
+  $("dot-pedal").classList.toggle("on", !!(v.connected && v.connected.pedal) && v.demo !== true);
+  $("dot-pedal").classList.toggle("demo", v.demo === true);
+  const foot = footState(v);   // "wait" = linked, no press yet (phone only)
+  $("dot-foot").classList.toggle("on", foot === "on");
+  $("dot-foot").classList.toggle("wait", foot === "wait");
+  renderConnBar();
+  const batt = footBattery(v);
+  $("foot-batt").textContent = batt.text;
+  $("foot-batt").classList.toggle("low", batt.low);
+  $("preset-name").textContent = formatName(v.name);
+  $("preset-name").title = v.name || "";
+  fitTitle();
+  if (headerRow != null && v.row != null && v.row !== headerRow) {      // patch changed: blink the name twice (0.5 s)
+    const t = document.querySelector(".title"); t.classList.remove("switched"); void t.offsetWidth; t.classList.add("switched");
+    setTimeout(() => t.classList.remove("switched"), 600);
+  }
+  headerRow = v.row;
+  const labels = v.row == null ? [] : [pcLabel(v.row)];
+  $("pc-chip").textContent = labels[0] || "—";
+  $("row-num").textContent = v.row == null ? "" : "#" + (v.row + 1);
+  $("btn-revert").disabled = !v.has_snapshot;
+  $("btn-store").disabled = offline || !((v.connected && v.connected.pedal) || v.demo === true);   // nothing to store into
+}
+
+/* ---- websocket ---- */
+const DROP_GRACE_MS = 3000;          // a disconnect shorter than this is not shown at all
+let dropTimer = 0;
+function connect() {
+  const proto = location.protocol === "https:" ? "wss://" : "ws://";
+  ws = new WebSocket(proto + location.host + "/ws");
+  ws.onopen = () => { clearTimeout(dropTimer); dropTimer = 0; $("dot-hub").classList.add("on"); $("err").classList.add("hidden"); };
+  ws.onclose = () => {
+    // The hotspot drops for 1-2 s every couple of minutes and comes straight back; only
+    // show the outage (red dots, greyed controls) once it has lasted longer than DROP_GRACE_MS.
+    if (!dropTimer) dropTimer = setTimeout(() => {
+      dropTimer = 0;
+      $("dot-hub").classList.remove("on"); $("dot-pedal").classList.remove("on"); $("dot-foot").classList.remove("on");
+      setOffline(true);
+      if (state) { state = Object.assign({}, state, { connected: { pedal: false, midi: false }, hub: false }); for (const cb of viewHandlers) { try { cb(state); } catch (e) {} } }
+    }, DROP_GRACE_MS);
+    setTimeout(connect, 1000);
+  };
+  ws.onerror = () => ws.close();
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "state") {
+      state = m;
+      state.hub = true;
+      applyLang(resolveLang(m.lang, navigator.language));   // after state = m: a switch redraws from this view
+      setOffline(false);
+      renderHeader(m);
+      for (const cb of viewHandlers) { try { cb(m); } catch (e) { console.error(e); } }
+    } else if (m.type === "error") {
+      const er = errorText(m.msg, LANG); showErr(er.lead, er.detail);
+    }
+  };
+}
+connect();
+
+/* ---- keep the screen on once the user touches the page ---- */
+let wake = null;
+export let wakeStatus = ("wakeLock" in navigator) ? "pending" : "unavailable";
+async function requestWake() {
+  try {
+    if (!("wakeLock" in navigator) || !pageHoldsScreen(state)) return;   // the phone app holds the screen itself
+    wake = await navigator.wakeLock.request("screen");
+    wakeStatus = "held";
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && pageHoldsScreen(state)) { try { wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
+    });
+  } catch (e) { wakeStatus = "denied"; }
+}
+document.body.addEventListener("pointerdown", requestWake, { once: true });
+
+/* ---- parameters and knobs ---- */
+import { valueToAngle, dragToValue, snap, formatValue, shouldApplyReadback, holdProgress, isSendable,
+         shouldAbortDrag, isDoubleTap, confirmsSend, BLOCK_TABS, BLOCK_META, MODEL_LABELS, panelFor, syncIndexFor,
+         cabIsOn, cabToggleValue, CAB_OFF, cabBypassed, cabTabLit, knobArc, unsavedEdits, editsLost } from "./ui-core.js?v=20261202a";
+
+// Short labels like the desktop editor shows them.
+const NAMES = { 2: "Threshold", 3: "Release", 4: "Depth", 7: "Threshold", 8: "Gain", 9: "Attack",
+  11: "Bass", 12: "Bass Hz", 13: "Mid", 14: "Mid Q", 15: "Mid Hz", 16: "Treble", 17: "Treble Hz", 20: "Gain", 21: "Volume", 22: "Mix", 34: "Presence", 35: "Depth",
+  25: "Cab model", 26: "Reso", 27: "Mic 1", 28: "Mic 1 X", 29: "Mic 1 Z", 30: "Mic 2", 31: "Mic 2 X", 32: "Mic 2 Z", 33: "Blend",
+  39: "Time", 40: "Pre delay", 41: "Color", 42: "Mix", 43: "Time", 44: "Pre delay", 45: "Color", 46: "Mix", 47: "Time", 48: "Pre delay", 49: "Color", 50: "Mix",
+  51: "Time", 52: "Pre delay", 53: "Color", 54: "Mix", 55: "Time", 56: "Pre delay", 57: "Color", 58: "Mix", 59: "Time", 60: "Pre delay", 61: "Color", 62: "Mix",
+  67: "Note", 68: "Rate", 69: "Depth", 70: "Level", 72: "Note", 73: "Rate", 74: "Shape", 75: "Spread", 76: "Level", 78: "Note", 79: "Rate", 80: "Depth", 81: "Level",
+  83: "Note", 84: "Rate", 85: "Depth", 86: "Feedback", 87: "Level", 89: "Note", 90: "Speed", 91: "Radius", 92: "Spread", 93: "Level",
+  98: "Note", 99: "Time", 100: "Feedback", 102: "Mix", 104: "Note", 105: "Time", 106: "Feedback", 108: "Mix" };
+const DELAY_MODE = { 101: true, 107: true };
+let meta = null;
+const knobs = new Map();          // index -> knob api (only the controls on screen)
+const segs = new Map();           // index -> seg/select api
+let heldIndex = null;
+const lastSent = new Map();       // index -> { at, value } of the last set we sent
+const sendTimers = new Map();     // index -> pending throttle timer
+let storeValues = null;           // snapshot values of the current row, if stored
+let curBlock = "amp";
+let cabLastOn = null;             // cab type (0 tone model / 1 VIR) to restore when CAB is switched back on
+try { curBlock = localStorage.getItem("blk") || "amp"; } catch (e) {}
+if (!BLOCK_META[curBlock]) curBlock = "amp";
+let panelKey = null;
+
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+function arcPath(cx, cy, r, a0, a1) {
+  const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+
+function sendSet(index, value) {
+  if (send({ op: "set", index, value })) lastSent.set(index, { at: Date.now(), value });
+}
+function dropPending() {
+  for (const t of sendTimers.values()) clearTimeout(t.id);
+  sendTimers.clear();
+  lastSent.clear();
+}
+function abortAllDrags() {
+  for (const k of knobs.values()) k.abort();
+  heldIndex = null;
+  dropPending();
+}
+onOffline(abortAllDrags);
+function throttledSet(index, value) {
+  if (sendTimers.has(index)) { sendTimers.get(index).value = value; return; }
+  const t = { value };
+  t.id = setTimeout(() => { sendTimers.delete(index); sendSet(index, t.value); }, 50);
+  sendTimers.set(index, t);
+}
+
+// opts (PEDAL card): { snap(v), format(v), step, commit(v), hold(on) }. With opts.commit the knob is not one of the
+// editor's parameters: it paints while dragged, calls commit once on release (and from the number box), and is not
+// registered in `knobs`. Without opts it is an editor knob, exactly as before.
+export function makeKnob(param, small = false, label = null, opts = null) {
+  const own = !!(opts && opts.commit);
+  const snapV = (opts && opts.snap) || ((v) => snap(v, param.kind, param.min, param.max));
+  const fmt = (opts && opts.format) || ((v) => formatValue(v, param.kind));
+  const commit = own ? opts.commit : (v) => sendSet(param.index, v);
+  const hold = own ? (opts.hold || (() => {})) : (on) => { if (on) heldIndex = param.index; else if (heldIndex === param.index) heldIndex = null; };
+  const el = document.createElement("div");
+  el.className = "knob ctl" + (small ? " sm" : "");
+  if (!own) el.dataset.index = param.index;
+  el.innerHTML = `<span class="label"></span>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path class="track" d="${arcPath(32, 32, 27, -135, 135)}"/>
+      <path class="arc" d=""/>
+      <circle class="body" cx="32" cy="32" r="20"/>
+      <line class="ptr" x1="32" y1="32" x2="32" y2="17"/>
+      <circle class="mark" r="2.5" cx="32" cy="2" style="display:none"/>
+    </svg>
+    <span class="val num">—</span>`;
+  el.querySelector(".label").textContent = label || NAMES[param.index] || param.name;
+  // a slider for TalkBack and keyboards (review P2): arrows step it, the value is read out
+  el.setAttribute("role", "slider"); el.tabIndex = 0;
+  el.setAttribute("aria-label", el.querySelector(".label").textContent);
+  el.setAttribute("aria-valuemin", String(param.min)); el.setAttribute("aria-valuemax", String(param.max));
+  if (opts && opts.center != null) {                 // a ± control: a small tick at its centre, just outside the track
+    const a = valueToAngle(opts.center, param.min, param.max), [x0, y0] = polar(32, 32, 29.5, a), [x1, y1] = polar(32, 32, 32, a);
+    const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    tick.setAttribute("class", "zero");
+    tick.setAttribute("x1", x0.toFixed(2)); tick.setAttribute("y1", y0.toFixed(2)); tick.setAttribute("x2", x1.toFixed(2)); tick.setAttribute("y2", y1.toFixed(2));
+    el.querySelector("svg").appendChild(tick);
+  }
+  const arc = el.querySelector(".arc"), ptr = el.querySelector(".ptr"), mark = el.querySelector(".mark"), val = el.querySelector(".val");
+  let current = param.min;
+
+  function paint(v) {
+    const a = valueToAngle(v, param.min, param.max);
+    const lit = knobArc(v, param.min, param.max, opts && opts.center != null ? opts.center : null);
+    arc.setAttribute("d", lit ? arcPath(32, 32, 27, lit[0], lit[1]) : "");
+    ptr.setAttribute("transform", `rotate(${a} 32 32)`);
+    val.textContent = fmt(v);
+    el.setAttribute("aria-valuenow", String(v)); el.setAttribute("aria-valuetext", fmt(v));
+  }
+  function set(v, confirmed, storeValue) {
+    current = v;
+    paint(v);
+    if (storeValue == null) mark.style.display = "none";
+    else {
+      const [mx, my] = polar(32, 32, 27, valueToAngle(storeValue, param.min, param.max));
+      mark.setAttribute("cx", mx); mark.setAttribute("cy", my); mark.style.display = "";
+    }
+    el.classList.toggle("is-unconfirmed", confirmed === false);
+  }
+
+  // vertical drag on the knob face only (labels/values let the page scroll)
+  const face = el.querySelector("svg");
+  let dragStart = null;        // { id, y, value, moved }
+  let lastTap = 0;
+  let openInp = null;
+  face.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || dragStart || el.classList.contains("is-offline")) return;
+    e.preventDefault();          // no compat mouse events: they would blur the number box a double tap opens
+    face.setPointerCapture(e.pointerId);
+    dragStart = { id: e.pointerId, y: e.clientY, value: current, moved: false };
+    hold(true);
+  });
+  face.addEventListener("pointermove", (e) => {
+    if (!dragStart || e.pointerId !== dragStart.id) return;
+    const dy = e.clientY - dragStart.y;
+    if (Math.abs(dy) > 2) dragStart.moved = true;
+    const v = snapV(dragToValue(dragStart.value, dy, param.min, param.max, Math.max(window.innerHeight / 3, 220)));   // landscape: 120 px was 1 px a step
+    if (v !== current) { current = v; paint(v); if (!own) throttledSet(param.index, v); }
+  });
+  function abort() {
+    if (own && dragStart) { current = dragStart.value; paint(current); }   // nothing was sent: show the pedal's value
+    dragStart = null;
+    hold(false);
+    if (openInp) { const i = openInp; openInp = null; i.replaceWith(val); paint(current); }
+  }
+  face.addEventListener("pointerup", (e) => {
+    if (!dragStart || e.pointerId !== dragStart.id) return;
+    const moved = dragStart.moved, from = dragStart.value;
+    dragStart = null;
+    if (own && moved && current !== from) commit(current);     // one write per turn, on release
+    hold(false);
+    const now = Date.now();
+    if (isDoubleTap(lastTap, now, moved)) { lastTap = 0; openInput(); } else lastTap = moved ? 0 : now;
+  });
+  face.addEventListener("pointercancel", () => {
+    if (own && dragStart) { current = dragStart.value; paint(current); }
+    dragStart = null; hold(false);
+  });
+  // the knob was taken away under the finger (panel rebuilt, e.g. by a language switch): let go of it
+  face.addEventListener("lostpointercapture", (e) => {
+    if (!dragStart || e.pointerId !== dragStart.id) return;
+    if (own) { current = dragStart.value; paint(current); }
+    dragStart = null; hold(false);
+  });
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+  const keyStep = opts && opts.step ? opts.step : param.kind === "range" && (param.max - param.min) <= 20 ? 0.1 : 1;
+  el.addEventListener("keydown", (e) => {
+    if (e.target !== el || el.classList.contains("is-offline")) return;
+    const dir = e.key === "ArrowUp" || e.key === "ArrowRight" ? 1 : e.key === "ArrowDown" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const v = snapV(Math.min(param.max, Math.max(param.min, current + dir * keyStep)));
+    if (v === current) return;
+    current = v; paint(v);
+    if (own) commit(v); else sendSet(param.index, v);
+  });
+  function openInput() {
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.inputMode = "decimal";
+    inp.step = opts && opts.step ? String(opts.step) : param.kind === "range" && (param.max - param.min) <= 20 ? "0.1" : "1";
+    inp.min = param.min; inp.max = param.max; inp.value = formatValue(current, "range");
+    const box = document.createElement("span"); box.className = "numbox"; box.appendChild(inp);
+    if (param.min < 0) {
+      // the phone's number keypad has no minus key (Samsung, checked 2026-11-16): a ± key flips the sign
+      const sign = document.createElement("button"); sign.type = "button"; sign.className = "btn sign"; sign.textContent = "±";
+      sign.setAttribute("aria-label", T("num.sign"));
+      sign.addEventListener("pointerdown", (e) => {
+        e.preventDefault();                    // keep the number box focused (and its keyboard up)
+        const n = parseFloat(inp.value);
+        inp.value = Number.isFinite(n) ? String(-n) : "-";
+      });
+      box.appendChild(sign);
+    }
+    val.replaceWith(box); openInp = box; inp.focus(); inp.select();
+    let done = false;
+    const finish = (apply) => {
+      if (done || openInp !== box) return;     // aborted by a row change: discard
+      done = true; openInp = null;
+      const typed = parseFloat(inp.value);
+      if (apply && Number.isFinite(typed)) { const v = snapV(typed); if (v !== current) { current = v; paint(v); commit(v); } }   // unchanged: no write
+      box.replaceWith(val); paint(current);
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
+    inp.addEventListener("blur", () => finish(true));
+  }
+
+  const api = { el, set, abort, param, get value() { return current; } };
+  if (!own) knobs.set(param.index, api);
+  return api;
+}
+
+function makeSeg(param, labels, vertical = false) {
+  const el = document.createElement("div"); el.className = "seg ctl" + (vertical ? " vert" : ""); el.dataset.index = param.index;
+  const buttons = labels.map((txt, i) => { const b = document.createElement("button"); b.textContent = txt; b.addEventListener("click", () => sendSet(param.index, i)); el.appendChild(b); return b; });
+  const api = { el, set(v, confirmed) { buttons.forEach((b, i) => { b.classList.toggle("on", Math.round(v) === i); b.setAttribute("aria-pressed", String(Math.round(v) === i)); }); el.classList.toggle("is-unconfirmed", confirmed === false); } };
+  segs.set(param.index, api);
+  return api;
+}
+function makeToggleButton(param, label) {         // SYNC: one button, lit when on
+  const el = document.createElement("div"); el.className = "seg ctl"; el.dataset.index = param.index;
+  const b = document.createElement("button"); b.textContent = label; el.appendChild(b);
+  b.addEventListener("click", () => sendSet(param.index, b.classList.contains("on") ? 0 : 1));
+  const api = { el, set(v, confirmed) { b.classList.toggle("on", v >= 0.5); b.setAttribute("aria-pressed", String(v >= 0.5)); el.classList.toggle("is-unconfirmed", confirmed === false); } };
+  segs.set(param.index, api);
+  return api;
+}
+function makeSelect(param, labels = null) {
+  const el = document.createElement("select"); el.className = "ctl"; el.dataset.index = param.index;
+  const last = labels ? Math.min(param.max, param.min + labels.length - 1) : param.max;   // labelled selects offer only the labelled values
+  for (let i = param.min; i <= last; i++) { const o = document.createElement("option"); o.value = i; o.textContent = param.index === 24 && i === CAB_OFF ? T("cab.off") : labels && labels[i - param.min] != null ? labels[i - param.min] : String(i); el.appendChild(o); }
+  el.addEventListener("change", () => { sendSet(param.index, +el.value); el.blur(); });
+  const api = { el, set(v, confirmed, force) { if (force || document.activeElement !== el) el.value = String(Math.round(v)); el.classList.toggle("is-unconfirmed", confirmed === false); } };
+  segs.set(param.index, api);
+  return api;
+}
+
+/* ---- tabs ---- */
+function buildTabs() {
+  const strip = $("tabs");
+  for (const t of BLOCK_TABS) {
+    const b = document.createElement("button"); b.className = "tab"; b.dataset.block = t.key; b.setAttribute("role", "tab");
+    b.style.setProperty("--blk", `var(${BLOCK_META[t.key].color})`);
+    b.textContent = t.label;
+    if (t.key === "cab") { const sm = document.createElement("small"); sm.textContent = "BYPASS"; b.appendChild(sm); }   // shown only on a global cab-sim bypass
+    b.setAttribute("aria-label", t.label);
+    b.addEventListener("click", () => selectBlock(t.key));
+    strip.appendChild(b);
+  }
+}
+function selectBlock(key) {
+  curBlock = key;
+  try { localStorage.setItem("blk", key); } catch (e) {}
+  for (const b of document.querySelectorAll(".tab")) { b.classList.toggle("active", b.dataset.block === key); b.setAttribute("aria-selected", b.dataset.block === key ? "true" : "false"); b.tabIndex = b.dataset.block === key ? 0 : -1; }
+  if (state) renderEditor(state, true);
+}
+
+/* ---- panel ---- */
+function buildPanel(block, params) {
+  abortAllDrags();
+  knobs.clear(); segs.clear();
+  const tab = BLOCK_TABS.find((t) => t.key === block), m = BLOCK_META[block];
+  const panel = $("panel"); panel.innerHTML = ""; panel.style.setProperty("--blk", `var(${m.color})`);
+
+  const top = document.createElement("div"); top.className = "panel-top";
+  const pwr = document.createElement("button"); pwr.className = "pwr ctl"; pwr.setAttribute("aria-label", T("aria.power", { block: tab.label }));   // every block has one (CAB: cab type 2 = off)
+  pwr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>';
+  if (tab.power != null) {
+    let shown = state && state.params && state.params.length ? state.params[tab.power] : 0;
+    const tabEl = document.querySelectorAll(`.tab[data-block="${block}"]`);
+    const paint = (v, confirmed) => { shown = v; panel.classList.toggle("blk-off", v < 0.5); pwr.classList.toggle("on", v >= 0.5); pwr.setAttribute("aria-pressed", v >= 0.5 ? "true" : "false"); pwr.classList.toggle("is-unconfirmed", confirmed === false); tabEl.forEach((x) => { x.classList.toggle("lit", v >= 0.5); x.classList.toggle("is-unconfirmed", confirmed === false); }); };
+    pwr.addEventListener("click", () => { const next = shown >= 0.5 ? 0 : 1; paint(next, undefined); sendSet(tab.power, next); });
+    segs.set(tab.power, { el: pwr, set: paint });
+  } else if (block === "cab") {
+    // CAB has no power switch on the pedal: "off" is cab type 2 (disabled); "on" restores the last type used
+    let shown = state && state.params && state.params.length ? state.params[24] : 0;
+    const tabEl = document.querySelectorAll(`.tab[data-block="cab"]`);
+    const paint = (v, confirmed) => {
+      shown = v; const on = Math.round(v) !== CAB_OFF; if (on) cabLastOn = Math.round(v);
+      const muted = cabBypassed(state);              // pedal-wide cab bypass: set on, but nothing is heard
+      panel.classList.toggle("blk-off", !on || muted); pwr.classList.toggle("on", on); pwr.classList.toggle("muted", on && muted); pwr.setAttribute("aria-pressed", on ? "true" : "false"); pwr.classList.toggle("is-unconfirmed", confirmed === false);
+      tabEl.forEach((x) => { x.classList.toggle("lit", on && !muted); x.classList.toggle("is-unconfirmed", confirmed === false); });
+    };
+    pwr.addEventListener("click", () => { const p = []; p[24] = shown; const next = cabToggleValue(p, cabLastOn); paint(next, undefined); sendSet(24, next); });
+    segs.set("cab-power", { el: pwr, set: paint, index: 24 });
+  }
+  if (block === "cab") {
+    const note = document.createElement("div"); note.id = "cab-bypass-note"; note.className = "bypass-note" + (cabBypassed(state) ? "" : " hidden"); note.setAttribute("role", "status");
+    note.innerHTML = '<span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21.5h21z" fill="#0B0B0B"/>' +
+      '<path d="M12 9.5v5.5M12 17.6v.4" stroke="#F0A030" stroke-width="2.4" stroke-linecap="round"/></svg>Global bypass</span>';
+    panel.appendChild(note);
+  }
+  const inlinePower = m.model == null;           // gate / amp / comp: no model select, so no top row
+  if (!inlinePower) {
+    top.appendChild(pwr);
+    const sel = makeSelect(meta.params[m.model], MODEL_LABELS[m.model]).el; sel.setAttribute("aria-label", T("aria.model", { block: tab.label })); top.appendChild(sel);
+    panel.appendChild(top);
+  }
+
+  const items = panelFor(block, params).filter((x) => x.index !== m.model);
+  const syncIdx = syncIndexFor(block, params);
+  const modeIdx = items.map((x) => x.index).find((i) => DELAY_MODE[i]);
+  const bigs = items.filter((x) => x.size === "big" && x.index !== syncIdx && x.index !== modeIdx);
+  const smalls = items.filter((x) => x.size === "small");
+  const grid = document.createElement("div"); grid.className = "knobs" + (inlinePower && block !== "amp" ? " four" : "") + (block === "amp" ? " amp" : "");
+  const powerCell = () => { const f = document.createElement("div"); f.className = "field pwr-cell"; f.appendChild(pwr); return f; };
+  if (inlinePower && block !== "amp") grid.appendChild(powerCell());   // gate / comp: power + 3 knobs on one row
+  if (modeIdx != null) { const f = document.createElement("div"); f.className = "field"; f.appendChild(makeSeg(meta.params[modeIdx], MODEL_LABELS[modeIdx], true).el); grid.appendChild(f); }
+  bigs.forEach((x, i) => {
+    if (inlinePower && block === "amp" && i === 2) grid.appendChild(powerCell());   // amp: Volume, Gain, power
+    const p = meta.params[x.index];
+    if (p.kind === "range") grid.appendChild(makeKnob(p).el);
+    else {
+      const f = document.createElement("div"); f.className = "field";
+      const l = document.createElement("span"); l.className = "label"; l.textContent = NAMES[p.index] || p.name; f.appendChild(l);
+      f.appendChild(p.kind === "switch" ? makeSeg(p, ["Off", "On"]).el : makeSelect(p, MODEL_LABELS[p.index]).el);
+      grid.appendChild(f);
+    }
+  });
+  panel.appendChild(grid);
+
+  const bottom = document.createElement("div"); bottom.className = "panel-bottom";
+  const left = document.createElement("div"); left.style.display = "flex"; left.style.gap = "8px";
+  if (syncIdx != null) left.appendChild(makeToggleButton(meta.params[syncIdx], "Sync").el);
+  let fine = null;
+  if (smalls.length) {
+    // AMP fine EQ (Hz / Q) folded by default so the panel fits one screen: scrolling a long panel starts on knobs and turns them
+    fine = document.createElement("div"); fine.className = "knobs four"; fine.style.marginTop = "12px";
+    for (const x of smalls) fine.appendChild(makeKnob(meta.params[x.index], true).el);
+    const more = document.createElement("button"); more.type = "button"; more.className = "more";
+    const shown = () => { let o = false; try { o = localStorage.getItem("eqfine") === "1"; } catch (e) {} return o; };
+    const paintMore = () => { const o = shown(); fine.classList.toggle("hidden", !o); more.textContent = T(o ? "eq.hide" : "eq.more"); more.setAttribute("aria-expanded", String(o)); };
+    more.addEventListener("click", () => { try { localStorage.setItem("eqfine", shown() ? "0" : "1"); } catch (e) {} paintMore(); });
+    left.appendChild(more); paintMore();
+  }
+  bottom.appendChild(left);
+  if (m.position && tab.prepost != null) bottom.appendChild(makeSeg(meta.params[tab.prepost], m.position).el);
+  if (syncIdx != null || fine || (m.position && tab.prepost != null)) panel.appendChild(bottom);
+  if (fine) panel.appendChild(fine);
+  if (offline) panel.querySelectorAll(".ctl").forEach((c) => c.classList.add("is-offline"));
+}
+
+let lastRow = null;
+function renderEditor(v, force = false) {
+  if (!meta) return;
+  const rowChanged = shouldAbortDrag(lastRow, v.row);
+  if (rowChanged) abortAllDrags();   // a footswitch recall mid-drag: old-row edits must not land on the new row
+  lastRow = v.row;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("is-offline", offline));
+  const params = v.params && v.params.length ? v.params : null;
+  // tab power indicators
+  for (const t of BLOCK_TABS) if (t.power != null) document.querySelectorAll(`.tab[data-block="${t.key}"]`).forEach((x) => x.classList.toggle("lit", !!params && params[t.power] >= 0.5));
+  document.querySelectorAll(`.tab[data-block="cab"]`).forEach((x) => { x.classList.toggle("lit", params ? cabTabLit(params, v) : !cabBypassed(v)); x.classList.toggle("bypass", cabBypassed(v)); x.setAttribute("aria-label", cabBypassed(v) ? T("aria.cabBypass") : "Cab"); });
+  const bypassNote = $("cab-bypass-note"); if (bypassNote) bypassNote.classList.toggle("hidden", !cabBypassed(v));
+  if (params && Math.round(params[24]) !== CAB_OFF) cabLastOn = Math.round(params[24]);
+  const m = BLOCK_META[curBlock];
+  const syncI = syncIndexFor(curBlock, params || []);
+  const key = curBlock + ":" + (m.model != null && params ? Math.round(params[m.model]) : "-") + ":" + (syncI != null && params ? (params[syncI] >= 0.5 ? 1 : 0) : "-");
+  if (force || key !== panelKey) { buildPanel(curBlock, params || []); panelKey = key; }
+  storeValues = (v.snapshots || []).includes(v.row) ? (v.store_params || null) : null;
+  const dirty = unsavedEdits(params, storeValues);
+  $("btn-store").classList.toggle("dirty", dirty);
+  $("btn-store").setAttribute("aria-label", T(dirty ? "hdr.storeHoldDirty" : "hdr.storeHold"));
+  const now = Date.now();
+  const accept = (idx, confirmed) => lastSent.has(idx) && confirmsSend(lastSent.get(idx), now, confirmed, params ? params[idx] : undefined) && (confirmed !== undefined || !v.confirmed || !Object.keys(v.confirmed).length);
+  for (const [idx, k] of knobs) {
+    if (!shouldApplyReadback(heldIndex, idx)) continue;
+    if (sendTimers.has(idx)) continue;
+    if (!params) { k.el.querySelector(".val").textContent = "—"; continue; }
+    const confirmed = v.confirmed && idx in v.confirmed ? v.confirmed[idx] : undefined;
+    k.set(params[idx], confirmed, storeValues ? storeValues[idx] : null);
+    if (accept(idx, confirmed)) lastSent.delete(idx);
+  }
+  if (params) for (const [key, sg] of segs) {
+    const idx = sg.index != null ? sg.index : key;       // the CAB power button reads the cab type (24)
+    if (sendTimers.has(idx)) continue;
+    const confirmed = v.confirmed && idx in v.confirmed ? v.confirmed[idx] : undefined;
+    sg.set(params[idx], confirmed, rowChanged);
+    if (accept(idx, confirmed)) lastSent.delete(idx);
+  }
+}
+// a send with no view in 1.0 s is flagged
+setInterval(() => {
+  const now = Date.now();
+  for (const [idx, t] of lastSent) if (now - t.at > 1000) { const c = knobs.get(idx) || segs.get(idx) || (idx === 24 ? segs.get("cab-power") : null); if (c && c.el.classList) c.el.classList.add("is-unconfirmed"); }
+}, 250);
+
+/* ---- STORE (hold 0.8 s) and REVERT ---- */
+let hintTimer = 0;
+function showHint(text, ms = 1600) {
+  const h = $("hint"); h.textContent = text; h.classList.remove("hidden");
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.add("hidden"), ms);
+}
+/* Edits are lost on a preset change (footswitch or PRESETS): STORE turns amber while they are unsaved, and this says
+   so once they are gone (UX walkthrough 2026-11-17 #1). Not over the gig screen. */
+let prevEditView = null;
+onView((v) => { if (editsLost(prevEditView, v) && !gigOn) showHint(T("edit.lost"), 2500); prevEditView = v; });
+/* The "done" buzz of a hold. In the phone app it is touch feedback through MainActivity (XoneXHaptic), like the
+   system's own long-press buzz, so silent mode and the gig Do Not Disturb rule do not swallow it (user 2026-11-17:
+   navigator.vibrate was not felt); elsewhere navigator.vibrate. */
+function buzz() {
+  try {
+    if (window.XoneXHaptic && typeof window.XoneXHaptic.confirm === "function") { window.XoneXHaptic.confirm(); return; }
+    if (navigator.vibrate) navigator.vibrate(40);
+  } catch (e) {}
+}
+function holdButton(btn, onDone, hintKey, ms = 800, canStart = () => true) {
+  const fill = btn.querySelector(".fill");
+  let t0 = null, raf = null;
+  function tick() {
+    if (t0 == null) return;
+    const p = holdProgress(performance.now() - t0, ms);
+    fill.style.transform = `scaleX(${p})`;
+    if (p >= 1) { t0 = null; onDone(); setTimeout(() => { fill.style.transform = "scaleX(0)"; }, 250); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  const cancel = () => { if (t0 == null) return; t0 = null; cancelAnimationFrame(raf); fill.style.transform = "scaleX(0)"; };
+  btn.addEventListener("pointerdown", (e) => { if (btn.disabled || !e.isPrimary || !canStart()) return; btn.setPointerCapture(e.pointerId); t0 = performance.now(); raf = requestAnimationFrame(tick); });
+  btn.addEventListener("pointerup", () => { if (t0 != null && hintKey) showHint(T(hintKey)); cancel(); });   // let go before the hold finished
+  btn.addEventListener("pointercancel", cancel);
+  btn.addEventListener("pointerleave", cancel);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+holdButton($("btn-store"), () => { dropPending(); if (send({ op: "write" })) { storeSentAt = Date.now(); buzz(); } }, "hint.storeHold");
+// REVERT throws edits away, so it is guarded exactly like STORE
+holdButton($("btn-revert"), () => { dropPending(); if (send({ op: "revert" })) buzz(); }, "hint.revertHold");
+
+async function initEditor() {
+  meta = await (await fetch("params.json")).json();
+  buildTabs();
+  selectBlock(curBlock);
+  onView(renderEditor);
+  if (state) renderEditor(state, true);
+}
+initEditor();
+
+/* ---- PRESETS ---- */
+import { isTapGesture } from "./ui-core.js?v=20261202a";
+function renderPresets(v) {
+  const list = $("plist");
+  const names = v.names || {}, snaps = new Set(v.snapshots || []);
+  if (!list.childElementCount) {
+    for (let row = 0; row < 20; row++) {
+      const b = document.createElement("button"); b.className = "prow card"; b.dataset.row = row;
+      b.innerHTML = `<span class="pc"></span><span class="idx num"></span><span class="nm"></span><span class="st" style="display:none"></span>`;
+      b.querySelector(".idx").textContent = "#" + (row + 1);
+      let down = null;
+      b.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, moved: false }; });
+      b.addEventListener("pointermove", (e) => { if (down && !isTapGesture(e.clientX - down.x, e.clientY - down.y)) down.moved = true; });
+      b.addEventListener("pointercancel", () => { down = null; });
+      b.addEventListener("click", () => { const ok = !down || !down.moved; down = null; if (ok) send({ op: "recall", row }); });
+      list.appendChild(b);
+    }
+  }
+  for (const b of list.children) {
+    const row = +b.dataset.row;
+    const pcs = [pcLabel(row)];
+    const pc = b.querySelector(".pc"); pc.textContent = pcs[0] || "—"; pc.classList.toggle("none", !pcs.length);
+    b.querySelector(".nm").textContent = names[row] || "";
+    fitClamp(b.querySelector(".nm"), 13);
+    b.querySelector(".st").style.display = snaps.has(row) ? "" : "none";
+    b.classList.toggle("cur", row === v.row);
+    b.setAttribute("aria-current", row === v.row ? "true" : "false");
+  }
+}
+onView(renderPresets);
+
+/* ---- SETUP ---- */
+function srow(k, vEl) {
+  const r = document.createElement("div"); r.className = "srow";
+  const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k; r.appendChild(kk);
+  const vv = document.createElement("span"); vv.className = "v"; if (typeof vEl === "string") vv.textContent = vEl; else vv.appendChild(vEl); r.appendChild(vv);
+  return r;
+}
+let setupKey = "", backupKey = "";
+function renderSetup(v) {
+  const conn = $("setup-conn");
+  // the phone rows (USB, Bluetooth, gig silence) are part of the key: they live in this card now
+  const rows = [usbRow(v, LANG), bluetoothRow(v, LANG), silenceRow(v, LANG)];
+  const key = JSON.stringify([LANG, v.hub !== false, v.connected, footState(v), !!v.phone, rows]);
+  if (key !== setupKey) { setupKey = key; buildConn(conn, v, rows); }
+  $("setup-host").textContent = location.host;
+  $("setup-host").closest(".srow").classList.toggle("hidden", !showsHub(v));   // the phone app: 127.0.0.1, meaningless
+  const wakeRow = $("setup-wake");
+  if (wakeRow) wakeRow.textContent = keepAwakeText(v, wakeStatus, LANG);
+  renderLangRow(v);
+}
+function buildConn(conn, v, [usb, bt, silence]) {
+  conn.innerHTML = "";
+  const dot = (on) => { const i = document.createElement("i"); i.className = "dot" + (on === "wait" ? " wait" : on ? " on" : ""); return i; };
+  // a thing's row, and under it (phone) the permission it needs as an indented line
+  const item = (k, on, txt, sub = null, subLabel = "") => {
+    const s = document.createElement("span"); s.appendChild(dot(on)); s.appendChild(document.createTextNode(txt));
+    const grp = document.createElement("div"); grp.className = "grp"; grp.appendChild(srow(k, s));
+    if (sub) { const r = phoneRow(subLabel, sub); r.classList.add("sub"); grp.appendChild(r); }
+    conn.appendChild(grp);
+    return grp;
+  };
+  if (showsHub(v)) item(T("conn.hub"), v.hub !== false, T(v.hub !== false ? "conn.connected" : "conn.reconnecting"));
+  // "not plugged in" would only repeat the ToneX row's "not found"
+  item(T("conn.pedal"), !!(v.connected && v.connected.pedal), v.connected && v.connected.pedal ? (v.phone ? "ToneX One · USB" : "ToneX One") : T("conn.notFound"),
+    usb && v.phone.usb !== "absent" ? usb : null, T("gr.label.usb"));
+  $("log-save").hidden = !v.phone;   // the PC hub has no /api/log
+  const foot = footRow(v, LANG);   // one line; "press once" as a note below it
+  const footGrp = item(T("conn.foot"), foot.dot === "wait" ? "wait" : foot.dot === "on", foot.text, bt, T("gr.label.bt"));
+  if (foot.note) {
+    const n = document.createElement("div"); n.className = "gr-note"; n.textContent = foot.note;
+    footGrp.firstElementChild.after(n);
+  }
+  if (silence) conn.appendChild(phoneRow(T("gr.label.silence"), silence));
+  if (v.phone) {   // SETUP > Footswitch > Change (user 2026-11-17): a new or replaced Chocolate
+    const fv = footGrp.querySelector(".srow .v");
+    const ch = document.createElement("button"); ch.className = "btn"; ch.type = "button"; ch.textContent = T("btn.change");
+    ch.style.marginLeft = "var(--s2)";
+    ch.addEventListener("click", async () => {
+      if (await askSheet(T("foot.change.title"), T("foot.change.text"), T("btn.change")))
+        send({ op: "foot_change" });
+    });
+    fv.appendChild(ch);
+  }
+}
+onView(renderSetup);
+
+/* ---- demo mode and tutorial (spec 2026-11-17-demo-mode-and-tutorial-design §5.2) ---- */
+import { demoOfferShown, demoEndedNotice, tutorialAutoShow, TUTORIAL_CARDS, demoAskStale, tutDemoShown, tutBack, setupDemoShown } from "./ui-core.js?v=20261202a";
+function startDemo() {
+  if (!send({ op: "demo", value: true })) showErr(T("err.hubOffline"));
+}
+let demoAsking = false;   // the "End the demo?" sheet is open
+async function endDemo() {
+  demoAsking = true;
+  const ok = await askSheet(T("demo.endTitle"), T("demo.endText"), T("demo.end"), "solid");
+  demoAsking = false;
+  if (ok) send({ op: "demo", value: false });
+}
+let prevDemoView = null, tutDecided = false;
+function renderDemo(v) {
+  const pedal = !!(v.connected && v.connected.pedal), offer = demoOfferShown(v), inDemo = v.demo === true;
+  $("demo-offer").classList.toggle("hidden", !offer || pedal);                     // the "no ToneX" screen's way in
+  $("setup-demo-wrap").classList.toggle("hidden", !setupDemoShown(v));             // SETUP, top: in or out, never greyed
+  const b = $("setup-demo-btn");
+  b.textContent = T(inDemo ? "demo.end" : "demo.try");
+  b.classList.toggle("primary", !inDemo);
+  b.disabled = !inDemo && pedal;                                                   // a real ToneX: no demo
+  const phone = !!v.phone, on = !!(v.phone && v.phone.demo_offer !== false);
+  $("demo-offer-row").classList.toggle("hidden", !phone);
+  $("demo-offer-note").classList.toggle("hidden", !phone);
+  for (const x of document.querySelectorAll("#demo-offer-seg button")) {
+    const lit = (x.dataset.v === "1") === on; x.classList.toggle("on", lit); x.setAttribute("aria-pressed", String(lit));
+  }
+  $("tut-open").classList.toggle("hidden", !phone);
+  if (demoEndedNotice(prevDemoView, v)) showHint(T("demo.ended"), 4000);         // a real ToneX ended it
+  if (demoAsking && askDone && demoAskStale(prevDemoView, v)) askDone(false);      // over already: don't ask to end it
+  $("tut-demo").classList.toggle("hidden", !tutDemoShown(v));                      // a ToneX plugged in while the last card shows
+  prevDemoView = v;
+  if (!tutDecided && v.demo === false) {   // decide once, on a real view (the demo store is full)
+    tutDecided = true;
+    if (tutorialAutoShow(v, tutSeen())) openTutorial();
+  }
+}
+onView(renderDemo);
+$("demo-offer-btn").addEventListener("click", startDemo);
+$("setup-demo-btn").addEventListener("click", () => { if (state && state.demo === true) endDemo(); else startDemo(); });
+for (const x of document.querySelectorAll("#demo-offer-seg button")) {
+  x.addEventListener("click", () => { if (!send({ op: "demo_offer", value: x.dataset.v === "1" })) showErr(T("err.hubOffline")); });
+}
+let tutIdx = 0;
+function tutSeen() { try { return localStorage.getItem("tutSeen") === "1"; } catch (e) { return false; } }
+function renderTut() {
+  const c = TUTORIAL_CARDS[tutIdx], last = tutIdx === TUTORIAL_CARDS.length - 1;
+  $("tut-step").textContent = `${tutIdx + 1} / ${TUTORIAL_CARDS.length}`;
+  $("tut-title").textContent = T(c.title);
+  $("tut-text").textContent = T(c.text);
+  $("tut-dots").innerHTML = TUTORIAL_CARDS.map((_, i) => `<i class="${i === tutIdx ? "on" : ""}"></i>`).join("");
+  $("tut-prev").disabled = tutIdx === 0;
+  $("tut-prev").style.visibility = tutIdx === 0 ? "hidden" : "";   // card 1: no dead Back box (review 2026-11-17)
+  $("tut-nav").classList.toggle("hidden", last);
+  $("tut-end").classList.toggle("hidden", !last);
+  // the last card: try it in the demo (no ToneX yet), or start
+  $("tut-demo").classList.toggle("hidden", !tutDemoShown(state));
+}
+function openTutorial() { tutIdx = 0; renderTut(); $("tut").classList.remove("hidden"); $("tut-next").focus(); }
+function closeTutorial() {
+  $("tut").classList.add("hidden");
+  try { localStorage.setItem("tutSeen", "1"); } catch (e) {}   // skipped or finished: never again by itself
+}
+$("tut-next").addEventListener("click", () => { tutIdx = Math.min(tutIdx + 1, TUTORIAL_CARDS.length - 1); renderTut(); (tutIdx === TUTORIAL_CARDS.length - 1 ? $("tut-start") : $("tut-next")).focus(); });
+$("tut-prev").addEventListener("click", () => { tutIdx = Math.max(tutIdx - 1, 0); renderTut(); });
+$("tut-skip").addEventListener("click", () => { closeTutorial(); showHint(T("tut.skipHint"), 3000); });   // where to find it again
+$("tut-start").addEventListener("click", closeTutorial);
+$("tut-demo").addEventListener("click", () => { closeTutorial(); startDemo(); showTab("editor"); });   // not SETUP's legal text
+$("tut-open").addEventListener("click", openTutorial);
+
+/* ---- SETUP > PEDAL: the six pedal globals. Built once; views update values in place, never the control in hand. ---- */
+import { GLOBAL_CONTROLS, formatGlobal, globalConfirmText, globalConfirmYes, globalMatches, shouldApplyGlobal, snapToStep } from "./ui-core.js?v=20261202a";
+const pedalCtl = {};          // key -> { row, val el, knob | button, na el }
+let pedalActive = null;       // the key of the control in the user's hand (knob drag, pending tuning taps)
+const sentGlobal = {};        // key -> { value, timer, late }: written, not yet reported back by the pedal
+
+/* Like the EDITOR knobs: a write the pedal has not reported back within 1 s gets the red dashed ring and "!". */
+function sendGlobal(c, value) {
+  const prev = sentGlobal[c.key]; if (prev) clearTimeout(prev.timer);
+  pedalCtl[c.key].row.classList.remove("is-unconfirmed");
+  const s = { value, late: false };
+  s.timer = setTimeout(() => { s.late = true; pedalCtl[c.key].row.classList.add("is-unconfirmed"); }, 1000);
+  sentGlobal[c.key] = s;
+  send({ op: "global", key: c.key, value });
+}
+
+/* In-app confirm sheet: the browser's confirm() flashes a white dialog on a dark stage (UI UX review). */
+let askDone = null;
+function askSheet(title, text, yesLabel, tone = "danger") {   // tone "solid": a harmless yes (End demo), not red
+  if (askDone) askDone(false);
+  $("ask-title").textContent = title; $("ask-text").textContent = text; $("ask-yes").textContent = yesLabel;
+  $("ask-yes").className = "btn " + tone;
+  const back = document.activeElement;   // TalkBack moves into the sheet, and back when it closes (review P2)
+  $("ask-sheet").classList.remove("hidden"); $("ask-no").focus();
+  return new Promise((resolve) => { askDone = (ok) => { askDone = null; $("ask-sheet").classList.add("hidden"); try { back && back.focus(); } catch (e) {} resolve(ok); }; });
+}
+$("ask-yes").addEventListener("click", () => askDone && askDone(true));
+$("ask-no").addEventListener("click", () => askDone && askDone(false));
+$("ask-sheet").addEventListener("click", (e) => { if (e.target.id === "ask-sheet" && askDone) askDone(false); });   // tap the dim area
+onOffline(() => askDone && askDone(false));
+const PEDAL_KNOBS = new Set(["master_volume", "input_trim"]);   // turned like the EDITOR knobs (user, 2026-11-11)
+function buildPedal() {
+  const card = $("setup-pedal");
+  const knobRow = document.createElement("div"); knobRow.className = "knobs gknobs"; card.appendChild(knobRow);
+  for (const c of GLOBAL_CONTROLS) {
+    const na = document.createElement("span"); na.className = "na"; na.dataset.i18n = "pedal.na"; na.textContent = T("pedal.na"); na.hidden = true;
+    if (PEDAL_KNOBS.has(c.key)) {
+      const k = makeKnob({ min: c.min, max: c.max, kind: "range", name: c.label }, false, c.label, {
+        step: c.step,
+        center: c.min < 0 && c.max > 0 ? 0 : null,        // input trim lights out from 0 dB, with a tick there
+        snap: (v) => snapToStep(v, c.step, c.min, c.max),
+        format: (v) => formatGlobal(c.key, v, LANG),
+        commit: (v) => sendGlobal(c, v),
+        hold: (on) => { if (on) pedalActive = c.key; else if (pedalActive === c.key) pedalActive = null; },
+      });
+      k.el.classList.add("gctl"); k.el.appendChild(na);
+      onOffline(() => k.abort());
+      knobRow.appendChild(k.el);
+      pedalCtl[c.key] = { row: k.el, knob: k, val: k.el.querySelector(".val"), na };
+    } else if (c.kind === "range") {
+      // Tuning ref: −/+ in whole Hz (UI UX review: rarely changed, must land exactly). A tap is a click (a scroll
+      // that starts on a button changes nothing); holding still repeats. Steps add up on screen and are written
+      // once, 400 ms after the last one (each write is a whole pedal-state write).
+      const val = document.createElement("span"); val.className = "num gval";
+      let pending = null, timer = 0;
+      const settle = () => { clearTimeout(timer); pending = null; if (pedalActive === c.key) pedalActive = null; };
+      const stepBtn = (txt, dir) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn gstepb"; b.textContent = txt;
+        b.dataset.ariaKey = dir < 0 ? "aria.down" : "aria.up"; b.dataset.ariaName = c.label;   // relabelled by applyLang
+        b.setAttribute("aria-label", T(b.dataset.ariaKey, { name: c.label }));
+        const bump = () => {
+          const base = pending != null ? pending : state && state.globals ? state.globals[c.key] : null;
+          if (base == null) return;
+          pending = snapToStep(base + dir * c.step, c.step, c.min, c.max);
+          val.textContent = formatGlobal(c.key, pending, LANG);
+          pedalActive = c.key;
+          clearTimeout(timer);
+          timer = setTimeout(() => { const v = pending; settle(); sendGlobal(c, v); }, 400);
+        };
+        let hold = null;                 // { x, y, wait, rep, repeated }
+        const stop = () => { if (hold) { clearTimeout(hold.wait); clearInterval(hold.rep); } };
+        b.addEventListener("pointerdown", (e) => {
+          if (!e.isPrimary) return;
+          stop();
+          hold = { x: e.clientX, y: e.clientY, rep: 0, repeated: false };
+          hold.wait = setTimeout(() => { hold.repeated = true; bump(); hold.rep = setInterval(bump, 90); }, 450);
+        });
+        b.addEventListener("pointermove", (e) => { if (hold && !isTapGesture(e.clientX - hold.x, e.clientY - hold.y)) stop(); });
+        for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, stop);
+        b.addEventListener("click", () => { if (hold && hold.repeated) { hold = null; return; } hold = null; bump(); });
+        b.addEventListener("contextmenu", (e) => e.preventDefault());
+        return b;
+      };
+      onOffline(settle);
+      const box = document.createElement("span"); box.className = "gstep"; box.append(stepBtn("−", -1), val, stepBtn("+", 1));
+      const r = srow(c.label, box); r.classList.add("gctl"); r.querySelector(".v").appendChild(na);
+      card.appendChild(r);
+      pedalCtl[c.key] = { row: r, val, na };
+    } else {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn gsw"; b.setAttribute("aria-label", c.label);
+      b.addEventListener("click", async () => {
+        const g = state && state.globals; if (!g || g[c.key] == null) return;
+        const next = !g[c.key];
+        const ask = globalConfirmText(c.key, next, LANG);
+        if (ask && !(await askSheet(c.label, ask, globalConfirmYes(next, LANG)))) return;
+        sendGlobal(c, next);     // an absolute value, not a toggle: safe after the wait
+      });
+      const r = srow(c.label, b); r.classList.add("gctl"); r.querySelector(".v").appendChild(na);
+      card.appendChild(r);
+      pedalCtl[c.key] = { row: r, button: b, na };
+    }
+  }
+}
+function renderPedal(v) {
+  if (!Object.keys(pedalCtl).length) buildPedal();
+  const g = v.globals;
+  $("setup-pedal").classList.toggle("is-offline", !g || offline);
+  for (const c of GLOBAL_CONTROLS) {
+    const ctl = pedalCtl[c.key];
+    const value = g ? g[c.key] : null;
+    const missing = !!g && value == null;          // the pedal is here but this one cannot be used
+    ctl.row.classList.toggle("is-na", missing);
+    ctl.na.hidden = !missing;
+    const sent = sentGlobal[c.key];
+    if (sent && globalMatches(sent.value, value, c.step)) {          // the pedal has it: drop the ring
+      clearTimeout(sent.timer); delete sentGlobal[c.key]; ctl.row.classList.remove("is-unconfirmed");
+    }
+    if (!shouldApplyGlobal(pedalActive, c.key)) continue;
+    if (ctl.knob) {
+      const late = sentGlobal[c.key] && sentGlobal[c.key].late ? false : undefined;   // knob.set redraws the ring
+      if (value != null) ctl.knob.set(value, late); else { ctl.knob.set(c.min, late); ctl.val.textContent = formatGlobal(c.key, null, LANG); }
+    } else if (c.kind === "range") {
+      ctl.val.textContent = formatGlobal(c.key, value, LANG);
+    } else {
+      ctl.button.textContent = formatGlobal(c.key, value, LANG);
+      ctl.button.classList.toggle("on", value === true);
+      ctl.button.setAttribute("aria-pressed", value === true ? "true" : "false");
+    }
+  }
+}
+onView(renderPedal);
+
+/* ---- SETUP > About > Licenses: NOTICE.md and every license file it names, from /static/legal/ (both hubs). ---- */
+import { legalFiles } from "./ui-core.js?v=20261202a";
+let legalLoaded = false;
+async function legalText(path) {
+  try { const r = await fetch("legal/" + path); return r.ok ? await r.text() : null; } catch (e) { return null; }
+}
+function legalBlock(name, text) {
+  const h = document.createElement("h3"); h.textContent = name;
+  const pre = document.createElement("pre");
+  pre.textContent = text != null ? text : T("legal.loadFail", { name });
+  if (text == null) pre.classList.add("err");
+  $("legal-body").append(h, pre);
+}
+// SETUP > About > Privacy: the repo-root PRIVACY.md (the same file GitHub Pages publishes for Google Play), same sheet.
+// sheetTurn: a load that finished after the other button was tapped must not add to the sheet (final review minor #7).
+let sheetTurn = 0;
+async function loadPrivacy() {
+  const turn = ++sheetTurn;
+  legalLoaded = false;                                            // the sheet now holds the policy, not the licenses
+  $("legal-title").dataset.i18n = "about.privacy"; $("legal-title").textContent = T("about.privacy");   // a language switch keeps the right title
+  $("legal-body").textContent = "";
+  const text = await legalText("PRIVACY.md");
+  if (turn === sheetTurn) legalBlock("PRIVACY.md", text);
+}
+async function loadLegal() {
+  $("legal-title").dataset.i18n = "about.licenses"; $("legal-title").textContent = T("about.licenses");
+  if (legalLoaded) return;
+  const turn = ++sheetTurn;
+  legalLoaded = true;
+  $("legal-body").textContent = "";
+  const notice = await legalText("NOTICE.md");
+  if (turn !== sheetTurn) return;
+  legalBlock("NOTICE.md", notice);
+  if (notice == null) { legalLoaded = false; return; }          // the hub was unreachable: try again next time
+  for (const f of legalFiles(notice)) {
+    const text = await legalText(f);
+    if (turn !== sheetTurn) return;
+    legalBlock(f.slice("licenses/".length), text);
+  }
+}
+function closeLegal() { $("legal-sheet").classList.add("hidden"); $("legal-open").focus(); }
+$("legal-open").addEventListener("click", () => { $("legal-sheet").classList.remove("hidden"); $("legal-close").focus(); loadLegal(); });
+$("privacy-open").addEventListener("click", () => { $("legal-sheet").classList.remove("hidden"); $("legal-close").focus(); loadPrivacy(); });
+$("legal-close").addEventListener("click", closeLegal);
+$("legal-sheet").addEventListener("click", (e) => { if (e.target.id === "legal-sheet") closeLegal(); });   // tap the dim area
+
+/* ---- SETUP > Backup (M4): export, import, automatic backups, and the broken-store warning on every tab. ---- */
+import { summarizeBackup, importConfirmText } from "./ui-core.js?v=20261202a";
+const backupTime = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+function renderBackup(v) {
+  const key = JSON.stringify([LANG, (v.snapshots || []).length, v.store_error || null, v.backup || null, v.demo === true]);
+  if (key === backupKey) return;
+  backupKey = key;
+  const card = $("setup-backup"); card.innerHTML = "";
+  const stored = (v.snapshots || []).length;
+  if (v.demo !== true) card.appendChild(srow(T("bk.stored"), stored ? String(stored) : T("bk.none")));   // the demo's 20 are not yours
+  if (v.store_error) {   // the header bar says it in a few words; here the whole sentence
+    const e = document.createElement("div"); e.className = "bk-err"; e.style.padding = "0 var(--s3)";
+    e.textContent = T("bk.storeError");
+    card.appendChild(e);
+  }
+  const b = v.backup || {};
+  if (b.auto) {
+    const s = document.createElement("span");
+    s.textContent = b.error ? T("bk.failed", { err: b.error }) : b.last ? `${backupTime(b.last)} · Download/XoneX hub` : T("bk.noneYet");
+    if (b.error) s.className = "bk-err";
+    card.appendChild(srow(T("bk.auto"), s));
+  }
+  const btns = document.createElement("div"); btns.className = "bk-btns";
+  const exp = document.createElement("a"); exp.className = "btn"; exp.href = "/api/backup"; exp.setAttribute("download", ""); exp.textContent = T("bk.export");
+  const imp = document.createElement("button"); imp.className = "btn"; imp.type = "button"; imp.textContent = T("bk.import");
+  imp.addEventListener("click", () => $("backup-file").click());
+  if (v.demo === true) {   // the demo never reaches the real backups (spec §3.4); the hub answers 409 anyway
+    exp.removeAttribute("href"); exp.classList.add("is-disabled"); exp.setAttribute("aria-disabled", "true"); imp.disabled = true;
+    card.appendChild(srow(T("demo.backupLabel"), T("demo.backupNote")));
+  }
+  btns.append(exp, imp); card.appendChild(btns);
+  if (v.store_error) {
+    const keep = document.createElement("div"); keep.className = "bk-keep";
+    const kb = document.createElement("button"); kb.className = "btn"; kb.type = "button"; kb.textContent = T("bk.keep");
+    kb.addEventListener("click", async () => {
+      if (await askSheet(T("bk.keep"), T("bk.keepText"), T("btn.keep")))
+        send({ op: "keep_store" });
+    });
+    keep.appendChild(kb); card.appendChild(keep);
+  }
+}
+onView(renderBackup);
+// The one header bar's tap acts on what it shows (UI UX review 2026-11-17).
+function barAction(kind) {
+  if (kind === "demo") endDemo();
+  else if (kind === "usb") send({ op: "usb_allow" });
+  else if (kind === "store") { showTab("setup"); $("setup-backup").scrollIntoView({ block: "center" }); }
+  else if (kind === "chocolate") { showTab("setup"); $("setup-choc").scrollIntoView({ block: "center" }); }
+}
+// ✕ does the bar's action too, then hides the bar while its problem lasts (user 2026-11-17); the next one, if any,
+// shows instead. The kind is read before closing: after it, barKind is the next bar's.
+$("conn-bar-x").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const kind = barKind;
+  if (!kind) return;
+  barAction(kind);
+  barClosed.add(kind);
+  renderConnBar();
+});
+$("conn-bar").addEventListener("click", () => barAction(barKind));
+$("conn-bar").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === $("conn-bar")) { e.preventDefault(); barAction(barKind); } });
+$("backup-file").addEventListener("change", async (e) => {
+  const input = e.target, file = input.files && input.files[0];
+  input.value = "";                                   // the same file can be picked again
+  if (!file) return;
+  let text;
+  try { text = await file.text(); } catch (err) { showErr(T("bk.readFail")); return; }
+  const s = summarizeBackup(text, LANG);
+  if (!s.ok) { showErr(s.error); return; }
+  const nowRows = ((state && state.snapshots) || []).length;
+  if (!(await askSheet(T("bk.importTitle"), importConfirmText(nowRows, s, LANG), T("btn.replace")))) return;
+  try {
+    const r = await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: text });
+    const reply = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+    if (!reply.ok) showErr(T("bk.importFailed"), String(reply.error));
+  } catch (err) { showErr(T("bk.importFailed"), T("bk.noAnswer")); }
+});
+
+/* ---- SETUP phone rows (2026-11-16): USB, Bluetooth, gig silence (phone sounds go out of the ToneX to the PA). ---- */
+import { keepAwakeText, silenceRow, pageHoldsScreen, usbRow, bluetoothRow } from "./ui-core.js?v=20261202a";
+async function sendRowOp({ op }) {   // the default for a row's button
+  if (op === "silence_off" && !(await askSheet(T("silence.offTitle"), T("silence.offText"), T("silence.normal")))) return;
+  send({ op });
+}
+function phoneRow(label, row, onButton = sendRowOp) {   // [label] [status word] [button], then a small note (UI UX review 2026-11-17)
+  const wrap = document.createElement("div"); wrap.className = "gr";
+  const val = document.createElement("span"); val.className = "gr-v";
+  if (row.mode) {   // Gig silence: [Silent | Normal], the current one lit; a tap on the other one switches
+    const seg = document.createElement("span"); seg.className = "seg";
+    for (const [mode, key, op] of [["silent", "silence.silent", "silence_on"], ["normal", "silence.normal", "silence_off"]]) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = T(key);
+      b.classList.toggle("on", row.mode === mode); b.setAttribute("aria-pressed", String(row.mode === mode));
+      b.addEventListener("click", () => { if (row.mode !== mode) onButton({ op }); });
+      seg.appendChild(b);
+    }
+    val.appendChild(seg);
+  } else {
+    const st = document.createElement("span"); st.className = "gr-st " + row.tone; st.textContent = row.status;
+    val.appendChild(st);
+  }
+  if (row.button) {
+    const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = row.button.label;
+    b.addEventListener("click", () => onButton(row.button));
+    val.appendChild(b);
+  }
+  wrap.appendChild(srow(label, val));
+  if (row.note) { const n = document.createElement("div"); n.className = "gr-note"; n.textContent = row.note; wrap.appendChild(n); }
+  return wrap;
+}
+// the USB, Bluetooth and gig silence rows are drawn by SETUP > Connections (buildConn)
+onView((v) => { if (!pageHoldsScreen(v) && wake) { wake.release().catch(() => {}); wake = null; } });   // a tap before the first view
+
+/* ---- SETUP > Chocolate (spec 2026-11-16): write the XoneX layout to the paired footswitch. Phone only. ---- */
+import { chocolateRow, chocolateConfirm } from "./ui-core.js?v=20261202a";
+function renderChocolate(v) {
+  const slot = $("setup-choc"); slot.innerHTML = "";
+  const r = chocolateRow(v, LANG);
+  $("setup-choc-wrap").classList.toggle("hidden", !r);   // the PC hub has no phone
+  if (!r) return;
+  slot.appendChild(phoneRow(T("choc.label"), r, async (btn) => {   // every write asks first: it replaces the pedal's settings
+    const c = chocolateConfirm(btn.op, state, LANG);
+    if (await askSheet(c.title, c.text, c.yes)) send(c.msg);
+  }));
+}
+onView(renderChocolate);
+
+/* ---- SETUP > Hub > Language (spec 2026-11-16): Auto / 한국어 / English, stored in the hub. ---- */
+function renderLangRow(v) {
+  $("lang-row").classList.toggle("hidden", !langRowVisible(v));
+  for (const b of document.querySelectorAll("#lang-seg button")) { const on = b.dataset.lang === (v && v.lang); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); }
+}
+for (const b of document.querySelectorAll("#lang-seg button")) {
+  b.addEventListener("click", () => {
+    if (!send({ op: "lang", value: b.dataset.lang })) { showErr(T("err.hubOffline")); return; }
+    applyLang(resolveLang(b.dataset.lang, navigator.language));     // at once; the hub's view confirms it
+  });
+}
+
+/* ---- gig mode (spec 2026-11-16) ---- */
+import { gigScreen, gigVolumeStep, GIG_SLOT_HOLD_MS, GIG_UNLOCK_HOLD_MS, gigLockAfter, gigSlotHoldOn, gigSlotTapSwitches } from "./gig.js?v=20261202a";
+let gigOn = false;
+// SETUP > Hub: hold the gig tiles to switch, or tap (tester 11-22, user 12-02). Stored in the page, on by default.
+let gigSlotHold = true;
+try { gigSlotHold = gigSlotHoldOn(localStorage.getItem("gigHold")); } catch (e) {}
+function paintGigHold() {
+  for (const x of document.querySelectorAll("#gig-hold-seg button")) {
+    const lit = (x.dataset.v === "1") === gigSlotHold; x.classList.toggle("on", lit); x.setAttribute("aria-pressed", String(lit));
+  }
+}
+for (const x of document.querySelectorAll("#gig-hold-seg button")) {
+  x.addEventListener("click", () => {
+    gigSlotHold = x.dataset.v === "1";
+    try { localStorage.setItem("gigHold", gigSlotHold ? "1" : "0"); } catch (e) {}
+    paintGigHold();
+  });
+}
+paintGigHold();
+let gigVol = null;             // { value, timer, until }: a volume the user set that the view has not shown yet
+const gigSlots = [], gigBlocks = [];
+for (let i = 0; i < 4; i++) {  // built once, so a view arriving mid-tap never swaps the button under the finger
+  const b = document.createElement("button"); b.type = "button"; b.className = "g-slot";
+  const fill = document.createElement("i"); fill.className = "fill";
+  b.append(fill, document.createElement("b"), document.createElement("span"));
+  // a hold of GIG_SLOT_HOLD_MS with a filling bar, not a tap: a brushed sleeve or cable must not switch the tone
+  // mid-song (review 2026-11-17 P0). The lit slot is the preset already on: nothing to do.
+  const can = () => b.dataset.row !== "" && !b.disabled && !b.classList.contains("cur");
+  holdButton(b, () => { if (can() && send({ op: "recall", row: +b.dataset.row })) buzz(); }, "hint.gigHold", GIG_SLOT_HOLD_MS, () => gigSlotHold && can());   // every finished hold buzzes (user 2026-11-17)
+  // keyboard / switch access always; a touch tap too once SETUP turned the hold off (it buzzes like a finished hold)
+  b.addEventListener("click", (e) => {
+    const keyboard = e.detail === 0;
+    if (gigSlotTapSwitches(gigSlotHold, keyboard) && can() && send({ op: "recall", row: +b.dataset.row }) && !keyboard) buzz();
+  });
+  $("gig-bank").appendChild(b); gigSlots.push(b);
+}
+for (let i = 0; i < 7; i++) {
+  const d = document.createElement("div"); d.className = "g-blk";
+  d.append(document.createElement("b"), document.createElement("span"));
+  $("gig-blocks").appendChild(d); gigBlocks.push(d);
+}
+function renderGig() {
+  if (!gigOn) return;
+  const g = gigScreen(state, offline, LANG);
+  $("gig-label").textContent = g.label;
+  $("gig-num").textContent = g.num;
+  $("gig-name").textContent = g.name;
+  const band = $("gig-band");
+  band.textContent = g.band ? g.band.text : "";
+  band.classList.toggle("hidden", !g.band);
+  band.classList.toggle("danger", !!g.band && g.band.tone === "danger");
+  band.classList.toggle("demo", !!g.band && g.band.tone === "demo");
+  const dots = document.querySelectorAll("#gig .g-dots .dot");
+  [g.dots.hub, g.dots.pedal && !(state && state.demo === true), g.dots.foot === "on"].forEach((on, i) => dots[i].classList.toggle("on", on));
+  dots[1].classList.toggle("demo", !!state && state.demo === true);
+  dots[2].classList.toggle("wait", g.dots.foot === "wait");   // the header's amber "press once" dot
+  $("gig-hub").hidden = !showsHub(state);   // the phone app is its own hub (as the header)
+  const batt = footBattery(state), em = document.querySelector("#gig .g-dots em");
+  em.textContent = batt.text ? " " + batt.text : ""; em.classList.toggle("low", batt.low);
+  g.slots.forEach((s, i) => {
+    const b = gigSlots[i];
+    b.dataset.row = s.row == null ? "" : String(s.row);
+    b.querySelector("b").textContent = s.label; b.querySelector("span").textContent = s.name;   // by tag: the hold fill is the first child
+    b.classList.toggle("cur", s.cur);
+    b.disabled = !s.exists || offline;   // not the lit one: disabled would dim it
+  });
+  g.blocks.forEach((k, i) => {
+    const d = gigBlocks[i];
+    d.style.setProperty("--blk", `var(${k.color})`);
+    d.children[0].textContent = k.label; d.children[1].textContent = k.type || "";
+    d.classList.toggle("on", k.on);
+  });
+  if (gigVol && Date.now() > gigVol.until && g.volume === gigVol.value) gigVol = null;   // the pedal reports it back
+  if (gigVol && Date.now() > gigVol.until + 1500) gigVol = null;                         // or never does: show the truth
+  const v = gigVol ? gigVol.value : g.volume;
+  $("gig-vol").textContent = v == null ? "—" : v.toFixed(1);
+  fitGigText();   // after every text is in
+}
+onView(renderGig);
+/* Names fit their fixed boxes: the font shrinks until the text is no taller than the box (fitFontSize), so a
+   long name never ends in "…" and the boxes never change size (user 2026-11-17). */
+const gigFitBase = new Map();   // element -> its CSS font size
+function fitBox(el, min) {
+  if (!gigFitBase.has(el)) { el.style.fontSize = ""; gigFitBase.set(el, parseFloat(getComputedStyle(el).fontSize)); }
+  const max = gigFitBase.get(el), box = el.clientHeight;
+  el.style.fontSize = fitFontSize((s) => { el.style.fontSize = s + "px"; return el.scrollHeight <= box + 1; }, max, min) + "px";
+}
+function fitGigText() {
+  if (!gigOn) return;
+  fitBox($("gig-name"), 18);
+  for (const b of gigSlots) fitBox(b.querySelector("span"), 9);
+}
+addEventListener("resize", () => { gigFitBase.clear(); fitGigText(); fitTitle(); });
+/* The EDITOR title and the PRESETS names: their boxes have a fixed max height; the font shrinks until the whole name
+   fits, on as many lines as that height holds — never "…" for a name the pedal allows (32 chars; user 2026-11-17). */
+function fitClamp(el, min) {
+  if (!el) return;
+  el.style.fontSize = "";
+  if (!el.isConnected || !el.offsetParent) return;   // hidden (or swapped for the rename box): fitted when shown
+  const max = parseFloat(getComputedStyle(el).fontSize);
+  el.style.fontSize = fitFontSize((s) => { el.style.fontSize = s + "px"; return el.scrollHeight <= el.clientHeight + 1; }, max, min) + "px";
+}
+function fitTitle() {   // also the PRESETS names (two lines, 18 px down to 13 px): 32 wide letters still fit
+  fitClamp($("preset-name"), 14);
+  for (const n of document.querySelectorAll("#plist .nm")) fitClamp(n, 13);
+}   // a turn of the phone changes the sizes
+function placeGigExit() {   // Edit on the very spot of the nav's Gig switch (user 2026-11-17)
+  const r = $("tab-gig").getBoundingClientRect(), x = $("gig-exit").style;
+  x.left = r.left + "px"; x.top = r.top + "px"; x.width = r.width + "px"; x.height = r.height + "px";
+}
+addEventListener("resize", () => { if (gigOn) placeGigExit(); });
+function setGig(on) {
+  gigOn = on;
+  $("gig").classList.toggle("hidden", !on);
+  if (on) placeGigExit();
+  try { localStorage.setItem("gig", on ? "1" : "0"); } catch (e) {}
+  renderGig();
+}
+$("tab-gig").addEventListener("click", () => setGig(true));
+$("gig-exit").addEventListener("click", () => setGig(false));   // one tap: the user may need out fast
+try { if (localStorage.getItem("gig") === "1") setGig(true); } catch (e) {}   // survives an app restart
+// Master volume [−]/[+]: 0.1 a tap, repeating while held, unless the volume is locked (user 2026-11-17: a lock, not a
+// hold on each step). Steps add up on screen and are written once, 400 ms after the last (each write is a whole
+// pedal-state write), like SETUP's Tuning ref.
+let gigLocked = true;   // locked until unlocked: a brushed [+] must not change the volume mid-song
+try { gigLocked = localStorage.getItem("gigVolLock") !== "0"; } catch (e) {}
+function setGigLock(on) {
+  gigLocked = on;
+  $("gig").classList.toggle("vol-unlocked", !on);
+  $("gig-lock").setAttribute("aria-pressed", String(on));
+  try { localStorage.setItem("gigVolLock", on ? "1" : "0"); } catch (e) {}
+}
+setGigLock(gigLocked);
+{
+  const lock = $("gig-lock");
+  // the press that unlocked must not also count as a tap when the finger lifts, however long it stayed down
+  // (user 2026-11-17: a long hold vibrated, then the release locked it again); a new press starts clean
+  let heldThisPress = false;
+  lock.addEventListener("pointerdown", () => { heldThisPress = false; }, true);
+  const apply = (gesture) => { const r = gigLockAfter(gigLocked, gesture); setGigLock(r.locked); if (r.hint) showHint(T(r.hint)); };
+  holdButton(lock, () => { heldThisPress = true; apply("hold"); buzz(); }, null, GIG_UNLOCK_HOLD_MS, () => gigLocked);
+  lock.addEventListener("click", () => { if (heldThisPress) { heldThisPress = false; return; } apply("tap"); });
+}
+function gigBump(dir) {
+  const base = gigVol ? gigVol.value : state && state.globals ? state.globals.master_volume : null;
+  const value = gigVolumeStep(base, dir);
+  if (value == null || offline) return;
+  if (gigVol) clearTimeout(gigVol.timer);
+  gigVol = { value, until: Date.now() + 400 };
+  gigVol.timer = setTimeout(() => {
+    if (!send({ op: "global", key: "master_volume", value })) { gigVol = null; showErr(T("err.hubOffline")); renderGig(); return; }
+    gigVol.until = Date.now();
+  }, 400);
+  $("gig-vol").textContent = value.toFixed(1);
+}
+for (const [id, dir] of [["gig-down", -1], ["gig-up", 1]]) {
+  const b = $(id);
+  let hold = null;   // { wait, rep, repeated }
+  const stop = () => { if (hold) { clearTimeout(hold.wait); clearInterval(hold.rep); } };
+  b.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || gigLocked) return;
+    stop();
+    hold = { rep: 0, repeated: false };
+    hold.wait = setTimeout(() => { hold.repeated = true; gigBump(dir); hold.rep = setInterval(() => gigBump(dir), 150); }, 450);
+  });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, stop);
+  b.addEventListener("click", () => {
+    if (gigLocked) { showHint(T("gig.unlockHint")); return; }
+    const r = hold && hold.repeated; hold = null; if (!r) gigBump(dir);
+  });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+/* Android Back (review 2026-11-17 P0): MainActivity calls window.__hub.back(); true = the page closed something,
+   false = nothing was open on the EDITOR, so the app moves itself to the background. */
+function hubBack() {
+  const ae = document.activeElement;
+  const open = (id) => !$(id).classList.contains("hidden");
+  const what = backAction({
+    input: !!ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA"),
+    sheet: open("tut") || open("ask-sheet") || open("copy-sheet") || open("legal-sheet"),
+    gig: gigOn, tab: document.body.dataset.tab || "editor",
+  });
+  if (what === "input") ae.blur();                     // a number box or a rename: blur cancels it
+  else if (what === "sheet") { if (open("tut")) { const i = tutBack(tutIdx); if (i === null) closeTutorial(); else { tutIdx = i; renderTut(); } } else if (open("ask-sheet") && askDone) askDone(false); else if (open("copy-sheet")) closeCopy(); else closeLegal(); }
+  else if (what === "gig") setGig(false);
+  else if (what === "tab") showTab("editor");
+  return what !== null;
+}
+window.__hub ={ get state() { return state; }, send, onView, showTab, knobs, flashScreen, back: hubBack, get lang() { return LANG; } };
+</script>
+</body>
+</html>

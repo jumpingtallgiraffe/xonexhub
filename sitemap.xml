@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://jumpingtallgiraffe.github.io/xonexhub/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jumpingtallgiraffe.github.io/xonexhub/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/"/>
+  </url>
+  <url>
+    <loc>https://jumpingtallgiraffe.github.io/xonexhub/ko/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jumpingtallgiraffe.github.io/xonexhub/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/"/>
+  </url>
+  <url>
+    <loc>https://jumpingtallgiraffe.github.io/xonexhub/PRIVACY</loc>
+  </url>
+</urlset>
