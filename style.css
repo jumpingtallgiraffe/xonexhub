@@ -474,6 +474,8 @@ html.js .hush:not(.motion-off) .lane:not(.is-active) { opacity: .7; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq summary:hover { color: var(--amber-hi); }
 .faq details p { margin: 0 0 var(--s-5); max-width: 36em; color: var(--fg-2); }
+.faq details p a { color: var(--fg); text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.faq details p a:hover { color: var(--amber-hi); }
 
 /* ---------- footer ---------- */
 .site-footer { color: var(--fg); margin-top: clamp(80px, 10vw, 144px); border-top: 1px solid var(--line); background: var(--bg-2); }

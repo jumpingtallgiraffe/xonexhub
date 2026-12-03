@@ -6,9 +6,11 @@
 
 - [XoneX hub (English)](https://jumpingtallgiraffe.github.io/xonexhub/): what the app does, what you need, how to try it, questions and answers
 - [XoneX hub (한국어)](https://jumpingtallgiraffe.github.io/xonexhub/ko/): the same page in Korean
+- [Controlling the original TONEX One live without a computer](https://jumpingtallgiraffe.github.io/xonexhub/guide/): pedal button controls from IK's manual, phone control over USB-C, MIDI footswitch via the phone, original One vs ONE+
+- [원조 톤엑스원 공연에서 조종하는 법 (한국어)](https://jumpingtallgiraffe.github.io/xonexhub/ko/guide/): the same guide in Korean
 - [Privacy policy](https://jumpingtallgiraffe.github.io/xonexhub/PRIVACY): the app collects no personal data
 
-## Facts (as of 2026-12-01)
+## Facts (as of 2026-12-03)
 
 - Pedal: works with the original IK Multimedia TONEX One only. The TONEX ONE+, Plug and Pedal are not supported.
 - Phone: Android 12 or newer with USB OTG, connected with a USB-C data cable. No iPhone version.
@@ -21,5 +23,7 @@
 - Not included: loading new tone models (use IK's TONEX software on a computer).
 - Price: free now. Some features may become a paid upgrade later; not decided.
 - Status: closed testing on Google Play. Testers join https://groups.google.com/g/xonexhub-testers/about and then opt in at https://play.google.com/apps/testing/io.github.jumpingtallgiraffe.xonexhub
+- MIDI: the original TONEX One has no MIDI jacks and no Bluetooth. XoneX hub connects over USB and turns Bluetooth MIDI from the footswitch into preset changes. The TONEX ONE+ has TRS MIDI and Bluetooth built in.
+- No computer needed at the gig: switching, editing and storing presets all run from the phone.
 - Why it exists: IK's own TONEX Control app works over Bluetooth with the TONEX ONE+ and TONEX Plug. The original TONEX One has no Bluetooth.
 - Contact: jumpingtallgiraffe@gmail.com
