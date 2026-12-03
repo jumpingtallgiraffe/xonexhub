@@ -15,20 +15,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/"/>
   </url>
   <url>
-    <loc>https://jumpingtallgiraffe.github.io/xonexhub/guide/</loc>
-    <lastmod>2026-12-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://jumpingtallgiraffe.github.io/xonexhub/guide/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/guide/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/guide/"/>
-  </url>
-  <url>
-    <loc>https://jumpingtallgiraffe.github.io/xonexhub/ko/guide/</loc>
-    <lastmod>2026-12-03</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://jumpingtallgiraffe.github.io/xonexhub/guide/"/>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://jumpingtallgiraffe.github.io/xonexhub/ko/guide/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://jumpingtallgiraffe.github.io/xonexhub/guide/"/>
-  </url>
-  <url>
     <loc>https://jumpingtallgiraffe.github.io/xonexhub/PRIVACY</loc>
   </url>
 </urlset>

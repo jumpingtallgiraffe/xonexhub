@@ -476,6 +476,19 @@ html.js .hush:not(.motion-off) .lane:not(.is-active) { opacity: .7; }
 .faq details p { margin: 0 0 var(--s-5); max-width: 36em; color: var(--fg-2); }
 .faq details p a { color: var(--fg); text-decoration-color: var(--amber); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .faq details p a:hover { color: var(--amber-hi); }
+/* tables inside two answers (pedal controls, original One vs ONE+); they scroll inside their own box on narrow phones */
+/* 36em: the same measure as the answer text, so p, table, p share one right edge on tablets (on desktop the column is narrower anyway) */
+.faq .table-wrap { max-width: 36em; margin: 0 0 var(--s-5); overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-2); }
+.faq .table-wrap:focus-visible { outline: 3px solid var(--amber-hi); outline-offset: 3px; }
+.faq table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+:root:lang(ko) .faq table { font-size: 15px; line-height: 1.65; }
+.faq th, .faq td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.faq tbody tr:last-child th, .faq tbody tr:last-child td { border-bottom: 0; }
+.faq thead th { background: var(--panel-2); border-bottom-color: var(--line-2); color: var(--fg); font-family: var(--ff-bold); font-weight: 700; }
+.faq td { color: var(--fg-2); }
+.faq tbody th { color: var(--fg); font-family: var(--ff-bold); font-weight: 700; min-width: 8.5em; }
+@media (max-width: 479px) { .faq th, .faq td { padding: 10px 12px; } .faq tbody th { min-width: 6.5em; } }
+@media (max-width: 359px) { .faq th, .faq td { padding: 8px 10px; } .faq tbody th { min-width: 5.5em; } }   /* 320 px phones: the 3-column comparison fits */
 
 /* ---------- footer ---------- */
 .site-footer { color: var(--fg); margin-top: clamp(80px, 10vw, 144px); border-top: 1px solid var(--line); background: var(--bg-2); }

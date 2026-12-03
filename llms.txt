@@ -4,10 +4,8 @@
 
 ## Pages
 
-- [XoneX hub (English)](https://jumpingtallgiraffe.github.io/xonexhub/): what the app does, what you need, how to try it, questions and answers
+- [XoneX hub (English)](https://jumpingtallgiraffe.github.io/xonexhub/): what the app does, what you need, how to try it, questions and answers (including the original One's pedal button controls from IK's manual and an original One vs ONE+ table)
 - [XoneX hub (한국어)](https://jumpingtallgiraffe.github.io/xonexhub/ko/): the same page in Korean
-- [Controlling the original TONEX One live without a computer](https://jumpingtallgiraffe.github.io/xonexhub/guide/): pedal button controls from IK's manual, phone control over USB-C, MIDI footswitch via the phone, original One vs ONE+
-- [원조 톤엑스원 공연에서 조종하는 법 (한국어)](https://jumpingtallgiraffe.github.io/xonexhub/ko/guide/): the same guide in Korean
 - [Privacy policy](https://jumpingtallgiraffe.github.io/xonexhub/PRIVACY): the app collects no personal data
 
 ## Facts (as of 2026-12-03)
